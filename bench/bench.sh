@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+cargo build --release --quiet --manifest-path rust/Cargo.toml
 mode=${1:?usage: bench/bench.sh before|after}
 export PATH="$HOME/.cargo/bin:$PATH"
 if [ "$mode" = before ]; then
@@ -25,13 +26,15 @@ out="bench/$mode.md"
     echo
     table=$(mktemp)
     hyperfine -N --warmup 3 --runs 20 --export-markdown "$table" "${commands[@]}" >/dev/null 2>&1
-    cat "$table"
+    awk -F'|' 'NF > 3 { print "|" $2 "|" $3 "|" }' "$table"
     rm -f "$table"
+    echo
+    echo "Baseline peak RSS of /bin/true under peak-rss: $(rust/target/release/peak-rss /bin/true) KB"
     echo
     echo "| Command | Peak RSS (KB) |"
     echo "|:---|---:|"
     for command in "${commands[@]}"; do
-        rss=$(python3 -I -c 'import os, subprocess, sys; child = subprocess.Popen(sys.argv[1:], stdout=subprocess.DEVNULL); print(os.wait4(child.pid, 0)[2].ru_maxrss)' $command)
+        rss=$(rust/target/release/peak-rss $command)
         echo "| \`$command\` | $rss |"
     done
 } > "$out"
