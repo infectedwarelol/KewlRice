@@ -26,11 +26,10 @@ fn launch_standalone(popup: &str) {
         .and_then(|executable| {
             executable
                 .parent()
-                .map(|directory| directory.join("popups.py"))
+                .map(|directory| directory.join("popups"))
         })
-        .unwrap_or_else(|| PathBuf::from("popups.py"));
-    let _ = Command::new("python3")
-        .arg(popups_script)
+        .unwrap_or_else(|| PathBuf::from("popups"));
+    let _ = Command::new(popups_script)
         .arg(popup)
         .stdin(Stdio::null())
         .process_group(0)
