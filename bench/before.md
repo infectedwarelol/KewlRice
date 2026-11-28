@@ -17,8 +17,8 @@
 | `python3 hypr/window-switcher/window_switcher.py --list` | 44.0 ± 1.7 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state python3 hypr/theme-switch/theme_switch.py --list` | 51.0 ± 1.6 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state python3 hypr/theme-switch/theme_switch.py abyss` | 201.8 ± 43.6 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache python3 hypr/snap-layouts/snap_layouts.py` | 60.0 ± 1.3 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db python3 hypr/clipboard/clipboard_menu.py` | 43.4 ± 1.4 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache python3 hypr/snap-layouts/snap_layouts.py` | 60.0 ± 1.3 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db python3 hypr/clipboard/clipboard_menu.py` | 43.4 ± 1.4 |
 
 Baseline peak RSS of /bin/true under peak-rss: 2156 KB
 
@@ -37,5 +37,23 @@ Baseline peak RSS of /bin/true under peak-rss: 2156 KB
 | `python3 hypr/window-switcher/window_switcher.py --list` | 15860 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state python3 hypr/theme-switch/theme_switch.py --list` | 17896 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state python3 hypr/theme-switch/theme_switch.py abyss` | 22076 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache python3 hypr/snap-layouts/snap_layouts.py` | 17124 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db python3 hypr/clipboard/clipboard_menu.py` | 15120 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache python3 hypr/snap-layouts/snap_layouts.py` | 17124 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db python3 hypr/clipboard/clipboard_menu.py` | 15120 |
+
+## Globe builder
+
+Full rebuild with an empty cache, hyperfine, 1 warmup, 10 runs.
+
+| Command | Mean Wall Time [s] | Peak RSS (KB) |
+|:---|---:|---:|
+| `python3 hypr/window-switcher/globe_builder.py` | 2.379 ± 0.239 | 150452 |
+
+## Long-running daemons
+
+Measured live from `/proc/<pid>/stat` and `VmRSS` on Hyprland, 10 second CPU sample.
+
+| Daemon | CPU ticks per 10 s | RSS (KB) |
+|:---|---:|---:|
+| `brave_video.py` | n/a | 16840 |
+| `visualizer.py` (fullscreen, idle) | 46 | 48032 |
+| `spotify_tray.py` | n/a | 62232 |

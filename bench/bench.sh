@@ -66,4 +66,5 @@ out="bench/$mode.md"
         echo "| \`$command\` | $rss |"
     done
 } > "$out"
+sed -i "s|$PATH|\$PATH|g" "$out"
 cat "$out"

@@ -17,8 +17,8 @@
 | `rust/target/release/window-switcher --list` | 1.2 ± 0.1 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state rust/target/release/theme-switch --list` | 3.4 ± 0.3 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state rust/target/release/theme-switch abyss` | 147.4 ± 37.0 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache rust/target/release/snap-layouts` | 4.5 ± 0.5 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db rust/target/release/clipboard-menu` | 9.9 ± 0.4 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache rust/target/release/snap-layouts` | 4.5 ± 0.5 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db rust/target/release/clipboard-menu` | 9.9 ± 0.4 |
 
 Baseline peak RSS of /bin/true under peak-rss: 2284 KB
 
@@ -37,5 +37,23 @@ Baseline peak RSS of /bin/true under peak-rss: 2284 KB
 | `rust/target/release/window-switcher --list` | 2368 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state rust/target/release/theme-switch --list` | 5060 |
 | `env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=/run/user/1000/kewlrice-bench/config XDG_STATE_HOME=/run/user/1000/kewlrice-bench/state rust/target/release/theme-switch abyss` | 19168 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache rust/target/release/snap-layouts` | 5820 |
-| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:/home/jules/.local/bin:/home/jules/.npm-global/bin:/opt/rocm/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/var/lib/flatpak/exports/bin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl:/usr/lib/rustup/bin:/home/jules/.cargo/bin:/home/jules/.claude/plugins/cache/headroom-marketplace/headroom/0.42.0/bin XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db rust/target/release/clipboard-menu` | 7276 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache rust/target/release/snap-layouts` | 5820 |
+| `env PATH=/run/user/1000/kewlrice-bench/bin:/home/jules/.cargo/bin:$PATH XDG_CACHE_HOME=/run/user/1000/kewlrice-bench/cache KEWL_CLIPBOARD_DB=/run/user/1000/kewlrice-bench/clipboard.db rust/target/release/clipboard-menu` | 7276 |
+
+## Globe builder
+
+Full rebuild with an empty cache, hyperfine, 1 warmup, 10 runs.
+
+| Command | Mean Wall Time [s] | Peak RSS (KB) |
+|:---|---:|---:|
+| `rust/target/release/globe-builder` | 1.634 ± 0.038 | 130060 |
+
+## Long-running daemons
+
+Measured live from `/proc/<pid>/stat` and `VmRSS` on Hyprland, 10 second CPU sample.
+
+| Daemon | CPU ticks per 10 s | RSS (KB) |
+|:---|---:|---:|
+| `brave-video` | n/a | 2788 |
+| `visualizer` (fullscreen, idle) | 2 | 16128 |
+| `spotify-tray` | n/a | 33944 |

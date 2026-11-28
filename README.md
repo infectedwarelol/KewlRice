@@ -1,281 +1,192 @@
 # KewlRice
 
-This is my Hyprland setup on Arch Linux. Everything is see-through with a soft blur, there are 18 themes that recolor the whole desktop (each with its own wallpaper, sounds and terminal frame), little sounds play when apps open and close, and Alt+Tab shows your open apps sitting on a spinning planet.
+Created by [@infectedwarelol](https://github.com/infectedwarelol).
 
-## Screenshots
+![The KewlRice desktop with three terminals in their themed frames](screenshots/desktop.png)
 
-| Desktop | Terminal |
-| --- | --- |
-| ![Desktop with three terminals in their themed frames](screenshots/desktop.png) | ![Terminal opening with the spinning Arch logo](screenshots/terminal-spin.gif) |
-| **Launcher** | **Alt+Tab** |
-| ![App launcher](screenshots/launcher.png) | ![Alt+Tab spinning the globe of open apps](screenshots/alttab.gif) |
-| **Music player and calendar** | **Switching themes** |
-| ![Music player and calendar popups from the bar](screenshots/popups.png) | ![The screen sweeping over to a new theme](screenshots/theme-switch.gif) |
+KewlRice is a see-through Hyprland rice for Arch Linux. Everything sits on a soft blur, 18 themes recolor the whole desktop (each with its own wallpaper, sounds and terminal frame), little sounds play when apps open and close, and Alt+Tab shows your open apps sitting on a spinning planet. The helpers behind it are written in Rust, so the bar, the lock screen and the menus react without waiting on Python to start.
 
-These shots are all in the `daydream` theme. Here are all 13 side by side:
-
-![All 13 themes](screenshots/themes.gif)
-
-| default | burgundy | arctic | slate |
-| --- | --- | --- | --- |
-| ![default](screenshots/themes/default.jpg) | ![burgundy](screenshots/themes/burgundy.jpg) | ![arctic](screenshots/themes/arctic.jpg) | ![slate](screenshots/themes/slate.jpg) |
-| **meadow** | **stardust** | **highland** | **ember** |
-| ![meadow](screenshots/themes/meadow.jpg) | ![stardust](screenshots/themes/stardust.jpg) | ![highland](screenshots/themes/highland.jpg) | ![ember](screenshots/themes/ember.jpg) |
-| **dusk** | **lilac** | **citypop** | **blush** |
-| ![dusk](screenshots/themes/dusk.jpg) | ![lilac](screenshots/themes/lilac.jpg) | ![citypop](screenshots/themes/citypop.jpg) | ![blush](screenshots/themes/blush.jpg) |
-| **daydream** | | | |
-| ![daydream](screenshots/themes/daydream.jpg) | | | |
-
-Every theme also draws its own frame around terminal windows:
-
-![The terminal frame of every theme](screenshots/frames.png)
-
-And the Alt+Tab planet looks different in every theme, by day and by night:
-
-![The Alt+Tab globe in every theme, day and night](screenshots/alttab-themes.jpg)
-
-## What you get
-
-- A floating Waybar at the top, made of rounded pills in your theme's colors:
-  - Left side: the Arch logo (opens the launcher), control center, volume and media buttons, and a now playing pill with the album cover, song, artist and a progress bar. Click it for a bigger player with the cover, a seek bar and controls
-  - Middle: the time with seconds, the date and the weather. Click it for a calendar
-  - Right side: tray, network, CPU, RAM in Mb or Gb, temperature, headset battery (turns yellow then red as it runs low) and power
-- 18 themes on Super+Tab. Each one changes the colors everywhere, the wallpaper, the sounds and the frame drawn around your terminals. The whole screen sweeps over to the new look with a soft chime
-- Every app is see-through at 80%, and new apps you install get it too
-- Kitty and Konsole are see-through in your theme's colors, and so are btop and cmatrix. cmatrix rains in your theme's accent color
-- A decorated frame around every terminal window, different for each theme (neon, gothic, frost, sci-fi, vines, constellations, celtic, flames, art deco, synthwave, retro, ribbons and an ornate one), even in fullscreen
-- A launcher on Super+R (press it again to close it)
-- An Alt+Tab switcher where your open apps sit on a glowing Earth in your theme's colors (real coastlines, relief, clouds, shiny oceans and a soft atmosphere) floating in a starfield, with Mac style app icons. Keep tapping Tab and it keeps spinning, forever if you want, and it turns slowly on its own when you wait. The sun follows the real time of day, sunrise and sunset glow orange, and at night the city lights come on. It opens almost instantly
-- A clipboard history on Super+V
-- A sound when an app opens or goes fullscreen, and another when it closes
-- A sound when you log in, its own sound when you open the terminal, and a little click for every key you type in the terminal (with a deeper one for Backspace, and it keeps clicking while you hold a key down). Shortcuts like Alt+Tab stay silent
-- Notifications that go away after 5 seconds on their own
-- System apps like Settings and the volume mixer are dark and see-through too
-- Brave turns solid on YouTube and whenever a video is playing, so videos look sharp
-- Discord turns solid while you're watching a video in it, then goes back to see-through once you're done
-- Steam, Steam games and Minecraft stay solid, so games look the way they're meant to
-- A snipping tool like on Windows, with drawing, blur and crop
-- fastfetch with a spinning Arch logo and a spin sound every time you open a terminal or run it
-- The fish shell with a pill prompt showing your name, the folder you're in and the time, in the same color as the fastfetch logo
-- A French keyboard layout (easy to change, see below)
-
-## What you need
-
-A fresh Arch Linux install with Hyprland already set up (0.56 or newer, since this config uses the new Lua config file and older versions won't work).
-
-Install the packages:
-
-```bash
-sudo pacman -S --needed git base-devel waybar wofi rofi kitty konsole dolphin mako wtype pipewire-audio pavucontrol python otf-font-awesome noto-fonts grim wl-clipboard python-cairo python-gobject gtk-layer-shell hyprlock plasma-integration btop cmatrix fastfetch playerctl curl ttf-jetbrains-mono-nerd cliphist wl-clip-persist rust fish swaybg unzip
-```
-
-`rust` builds the Alt+Tab globe renderer and the small helper binaries, `base-devel` builds the window-grab plugin, and `git` is for cloning this repo and the icon theme further down.
+| Terminal | Alt+Tab | Switching themes |
+| --- | --- | --- |
+| ![Terminal opening with the spinning Arch logo](screenshots/terminal-spin.gif) | ![Alt+Tab spinning the globe of open apps](screenshots/alttab.gif) | ![The screen sweeping over to a new theme](screenshots/theme-switch.gif) |
 
 ## Install
 
-Run `./install.sh` from inside the cloned folder to do everything below in one go, or follow the steps by hand if you want to see what's happening.
-
-1. Get the files:
+Clone the repo, then run the installer as your normal user. It asks for sudo when it needs it.
 
 ```bash
-git clone https://github.com/infectedwarelol/KewlRice.git
-cd KewlRice
+git clone https://github.com/infectedwarelol/KewlRice.git ~/KewlRice
+~/KewlRice/install.sh
 ```
 
-Or, if a friend sent you `KewlRice.zip`, save it to your Downloads folder, then unzip it and go into the folder:
+The installer:
+
+- installs Hyprland's companions (Waybar, wofi, rofi, kitty, mako, hyprlock, cava, cliphist and friends), the fonts and Rust
+- backs up your current configs to `~/rice-backup`
+- copies the configs, themes, sounds and wallpapers into `~/.config`
+- builds the Rust helpers in `rust/` and installs them next to the configs
+- installs the WhiteSur icons for the Mac style app icons in Alt+Tab
+- downloads the Natural Earth map data for the Alt+Tab globe
+- installs the themed SDDM login screen and applies the `default` theme
+
+You need Arch or a derivative with Hyprland 0.56 or newer, since the config uses the new Lua config file. Built and tested on an i5-6500 with Hyprland 0.57.
+
+Log out and back in when it finishes.
+
+## Use
+
+| Shortcut | Action |
+| --- | --- |
+| Super+Q | Terminal |
+| Super+R | App launcher, press again to close |
+| Super+E | File manager |
+| Super+C or Alt+F4 | Close the window |
+| Super+F or F11 | Fullscreen on and off |
+| Alt+Tab | Spin the planet of open apps, hold Alt and tap Tab to pick one |
+| Super+D | Show the desktop, press again to bring your windows back |
+| Super+A | Show all open apps at once |
+| Super+Z | Snap layouts, pick a layout and which app goes where |
+| Super+Shift+S | Snip, then draw on it, blur it or crop it |
+| Super+N / Super+Shift+N | Hide the window / show hidden windows |
+| Super+V | Clipboard history |
+| Super+Shift+V | Make the window float |
+| Super+1 to 0 | Go to a workspace |
+| Super+Shift+1 to 0 | Move the window to a workspace |
+| Super+Tab | Pick a theme |
+| Super+I | Rice settings |
+| Super+L | Lock the screen |
+| Super+Esc | Power menu |
+| Super+M | Log out of Hyprland |
+
+The keyboard is French. To change it, open `~/.config/hypr/hyprland.lua`, find `kb_layout = "fr"` and change `fr` to your layout, for example `us`.
+
+## What it does
+
+- **Bar.** A floating Waybar of rounded pills in your theme's colors: the Arch logo, rice settings, volume and media buttons, a now playing pill with a live visualizer and a spinning album disc, the time, date and weather, the tray, network, CPU, RAM, temperature, headset battery and power. Click the song for a bigger player, click the time for a calendar.
+- **Themes.** 18 themes on Super+Tab. Each one recolors the borders, bar, launcher, Alt+Tab, clipboard, terminal, prompt, notifications, snipping tool and GTK apps, swaps the wallpaper and the sounds, and draws its own frame around terminals (neon, gothic, frost, sci-fi, vines, constellations, celtic, flames, art deco, synthwave, retro, ribbons and an ornate one). The screen sweeps over to the new look with a soft chime.
+- **Alt+Tab.** Your open apps sit on a glowing Earth in your theme's colors, with real coastlines, relief, clouds, shiny oceans and city lights at night, floating in a starfield. The sun follows the real time of day.
+- **Glass.** Every app is see-through at 80% over a blur. Brave turns solid on YouTube or while a video plays, Discord turns solid while you watch something in it, and Steam games stay solid.
+- **Sounds.** A sound when apps open, close or go fullscreen, on login, when the terminal opens, and a click for every key you type in it.
+- **Terminal.** Kitty in your theme's colors with fastfetch and a spinning Arch logo, and the fish shell with a pill prompt.
+- **Lock screen, power menu and control center.** A blurred lock screen with a clock, weather, forecast, system stats and the song that's playing. A power menu that asks twice before restarting or shutting down. A control center for volume, microphone, network, do not disturb and media.
+- **Snipping tool.** Like on Windows, with drawing, blur and crop.
+- **Login screen.** A themed SDDM screen that follows the theme you used last.
+
+## Rust
+
+The helpers that run all the time or on every keypress are Rust binaries in `rust/`. `install.sh` builds them with `cargo build --release` and copies them next to the configs, under the same names the configs call.
+
+| Binary | Does |
+| --- | --- |
+| `lock-info` | Every text block on the lock screen: weather, forecast, system, calendar, stats, greeting, media, tips |
+| `waybar-weather` | The weather pill in the bar |
+| `waybar-workspaces` | The workspace dots in the bar, straight from Hyprland's event socket |
+| `window-switcher` | The Alt+Tab key handler |
+| `kewl-hypr` | Lists and focuses windows for Alt+Tab |
+| `theme-switch` | Applies a theme: renders every template, recolors the icons, swaps the wallpaper, sounds and login screen |
+| `snap-layouts` | Super+Z |
+| `clipboard-menu` | Super+V, with image thumbnails |
+| `brave-video` | Turns Brave and Discord solid while a video plays |
+| `spinning-logo` | The spinning fastfetch logo in new terminals |
+| `globe-builder` | Bakes the Alt+Tab planet textures for each theme |
+| `libglobe_render.so` | Draws the planet live, with an AVX2 path |
+| `visualizer` | The music visualizer and album disc in the bar |
+| `spotify-tray` | The Spotify tray icon |
+| `power-menu` | Super+Esc |
+| `popup-request` | Opens the calendar and player popups from the bar |
+
+Every Rust helper prints the same output, and writes the same files, as the Python script it replaced. Each one was checked with a diff against the Python output before the configs switched over to it. The planet view, the theme picker, the popups, the control center, the snipping tool, the window frames and rice settings still run in Python on GTK 3. Their Rust ports are in progress.
+
+If you change anything under `rust/`, rebuild and run the installer again:
 
 ```bash
-cd ~/Downloads
-unzip KewlRice.zip
-cd KewlRice
+cargo build --release --manifest-path ~/KewlRice/rust/Cargo.toml
+~/KewlRice/install.sh
 ```
 
-Every step below works the same from inside that folder.
+## Make it yours
 
-2. Back up your old configs first, because the next step replaces them:
+| What | Where |
+| --- | --- |
+| How see-through apps are | `opacity=` in your theme's `palette` (default `0.8`) |
+| Blur strength | `size` in the `blur` part of `hyprland.lua` |
+| Weather city | `~/.config/hypr/lock/weather-location` |
+| Apps that stay solid | the `negative:` list next to the `opacity` rule in `hyprland.lua` |
+| App, login, terminal and key sounds | `~/.config/hypr/sounds/` |
+| Which color goes where in each app | `templates/` |
+| A new theme | a folder in `~/.config/kewlrice/themes/` with a `palette` and a `wallpaper.png` |
+
+A theme's `palette` has one `name=#rrggbb` per line. Copy `themes/burgundy/palette` and change the colors. It needs `background`, `foreground`, `surface`, `primary`, `secondary`, `accent`, `urgent`, `border_active`, `border_inactive` and `color0` through `color15`. You can also set `style=` for the terminal frame, `terminal_padding=`, `blur=off`, `opacity=` and `logo=`, and add a `sounds` folder with any of the files from `hypr/sounds`. The new theme shows up in Super+Tab right away.
+
+You can switch themes from a terminal too:
 
 ```bash
-mkdir -p ~/rice-backup
-cp -r ~/.config/hypr ~/.config/waybar ~/.config/wofi ~/.config/rofi ~/.config/kitty ~/.config/mako ~/.config/btop ~/.config/fastfetch ~/rice-backup/ 2>/dev/null
-cp ~/.bashrc ~/rice-backup/bashrc 2>/dev/null
-cp -r ~/.config/fish ~/rice-backup/ 2>/dev/null
+~/.config/hypr/theme-switch/theme-switch burgundy
 ```
 
-If you ever want to go back to your old setup, just copy those files back from `~/rice-backup`.
+## Performance
 
-3. Copy everything into place:
+- The bar, the lock screen and Alt+Tab ask Hyprland directly over its socket instead of starting `hyprctl`.
+- Every pill and lock screen block is a native binary that starts in about a millisecond, instead of a Python interpreter that takes 40 to 60.
+- The Alt+Tab planet is drawn by a Rust library with an AVX2 path, and its textures are baked once per theme and cached.
+
+### Python vs Rust
+
+`bench/bench.sh` times every helper before and after the rewrite with hyperfine (3 warmup runs, 20 runs each), and measures peak memory with a small `peak-rss` tool. It runs the theme switch and clipboard menu in a throwaway config folder, with `rofi` stubbed out, so it never touches your real setup. Measured on an i5-6500, Linux 7.3.5:
+
+| Task | Python | Rust | Faster | Peak memory |
+| --- | --- | --- | --- | --- |
+| Lock screen weather | 44.8 ms | 1.6 ms | 28.0x | 16.7 → 2.8 MB |
+| Lock screen forecast | 45.5 ms | 1.5 ms | 30.3x | 16.9 → 2.9 MB |
+| Lock screen system info | 60.0 ms | 1.5 ms | 40.0x | 20.1 → 2.7 MB |
+| Lock screen calendar | 45.8 ms | 1.0 ms | 45.8x | 16.8 → 2.7 MB |
+| Lock screen memory stat | 46.0 ms | 1.0 ms | 46.0x | 16.8 → 2.6 MB |
+| Lock screen temperature | 46.3 ms | 1.1 ms | 42.1x | 16.8 → 2.6 MB |
+| Lock screen greeting | 45.8 ms | 1.0 ms | 45.8x | 16.6 → 2.6 MB |
+| Lock screen tip | 45.9 ms | 1.0 ms | 45.9x | 16.8 → 2.7 MB |
+| Bar weather | 43.3 ms | 1.4 ms | 30.9x | 15.9 → 2.7 MB |
+| Bar weather icon | 43.4 ms | 1.4 ms | 31.0x | 15.9 → 2.7 MB |
+| Alt+Tab window list | 44.0 ms | 1.2 ms | 36.7x | 15.9 → 2.4 MB |
+| List themes | 51.0 ms | 3.4 ms | 15.0x | 17.9 → 5.1 MB |
+| Apply a theme | 201.8 ms | 147.4 ms | 1.4x | 22.1 → 19.2 MB |
+| Snap layouts menu | 60.0 ms | 4.5 ms | 13.3x | 17.1 → 5.8 MB |
+| Clipboard menu | 43.4 ms | 9.9 ms | 4.4x | 15.1 → 7.3 MB |
+| Bake a planet (10 runs) | 2.379 s | 1.634 s | 1.5x | 150.5 → 130.1 MB |
+
+Applying a theme is still about 147 ms, because most of that time goes to `rsvg-convert` drawing the themed icons. The memory column includes about 2.2 MB that the measuring tool itself uses.
+
+The helpers that keep running in the background, measured live:
+
+| Daemon | Python | Rust |
+| --- | --- | --- |
+| Brave and Discord video watcher | 16.8 MB | 2.8 MB |
+| Bar visualizer, idle | 48.0 MB, 46 CPU ticks per 10 s | 16.1 MB, 2 CPU ticks per 10 s |
+| Spotify tray | 62.2 MB | 33.9 MB |
+
+The raw numbers are in `bench/before.md` and `bench/after.md`. To run it yourself, from a Hyprland session:
 
 ```bash
-mkdir -p ~/.config/fish ~/.config/kewlrice ~/.config/fastfetch ~/.config/btop ~/.config/hypr ~/.config/waybar ~/.config/wofi ~/.config/rofi ~/.config/kitty ~/.config/mako ~/.local/share/konsole ~/.local/share/applications
-cp -r hypr/* ~/.config/hypr/
-cp waybar/* ~/.config/waybar/
-cp wofi/* ~/.config/wofi/
-cp rofi/* ~/.config/rofi/
-cp kitty/* ~/.config/kitty/
-cp mako/* ~/.config/mako/
-cp btop/* ~/.config/btop/
-cp fastfetch/* ~/.config/fastfetch/
-cp fish/config.fish ~/.config/fish/config.fish
-chsh -s /usr/bin/fish
-cp konsole/Transparent.colorscheme konsole/Transparent.profile ~/.local/share/konsole/
-cp konsole/konsolerc dolphin/dolphinrc ~/.config/
-cp applications/snipping-tool.desktop ~/.local/share/applications/
-cp -r themes templates ~/.config/kewlrice/
-cp -r hypr/sounds ~/.config/kewlrice/sounds
-mkdir -p ~/.config/hypr/wallpapers
-cp wallpapers/* ~/.config/hypr/wallpapers/
-chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
-chmod +x ~/.config/hypr/snap-layouts/snap_layouts.py
-chmod +x ~/.config/hypr/snipping-tool/snipping_tool.py
-chmod +x ~/.config/fastfetch/spinning_logo.py
-chmod +x ~/.config/waybar/weather.py
-chmod +x ~/.config/waybar/memory.sh ~/.config/waybar/now-playing.sh ~/.config/waybar/album-art.sh
-chmod +x ~/.config/hypr/popups/popups.py ~/.config/hypr/popups/popup-request
-chmod +x ~/.config/hypr/window-frame/window_frame.py
-chmod +x ~/.config/hypr/brave-video/brave_video.py
-chmod +x ~/.config/hypr/launcher.sh ~/.config/hypr/terminal-key-repeat.sh ~/.config/hypr/clipboard/clipboard_menu.py
-chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh ~/.config/hypr/power-menu/power_menu.py ~/.config/hypr/control-center/control_center.py
-~/.config/hypr/theme-switch/theme_switch.py default
+~/KewlRice/bench/bench.sh before
+~/KewlRice/bench/bench.sh after
 ```
 
-4. For the Mac style icons in Alt+Tab, install the WhiteSur icons (no sudo needed, they go in `~/.local/share/icons`):
+## Uninstall
+
+The installer copies your old configs to `~/rice-backup` before it replaces them. To go back, copy them back into `~/.config`:
 
 ```bash
-git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git /tmp/WhiteSur-icon-theme
-/tmp/WhiteSur-icon-theme/install.sh -d ~/.local/share/icons
+cp -r ~/rice-backup/* ~/.config/
 ```
 
-Apps that WhiteSur doesn't recognize just get a white Mac style tile around their normal icon.
+This does not remove packages, the WhiteSur icons or the SDDM theme. Remove those yourself if you don't want them.
 
-The Alt+Tab globe is drawn from real map data (public domain, from Natural Earth). Download it once:
+## If something looks off
 
-```bash
-mkdir -p ~/.cache/kewlrice/geodata
-curl -Lo ~/.cache/kewlrice/geodata/ne_50m_land.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson
-curl -Lo ~/.cache/kewlrice/geodata/ne_50m_populated_places_simple.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson
-```
+- **The weather says "Weather unavailable".** The weather comes from wttr.in, so check that `curl https://wttr.in` works on your network.
+- **Alt+Tab shows a plain sphere.** The planet for that theme is still being baked, or the map data is missing from `~/.cache/kewlrice/geodata`. Run `~/.config/hypr/window-switcher/globe-builder` to see why.
+- **A pill or shortcut does nothing.** A Rust helper is missing. Rebuild it with the `cargo build` command above and run the installer again.
+- **A change does not show up.** Log out and back in.
 
-The globe for each theme gets built in the background the first time you switch to it, which takes a few seconds. It's drawn live by a small Rust library that `install.sh` builds. Until it's ready, Alt+Tab just shows a plain sphere.
+## Credits
 
-5. For the themed login screen (it follows whatever theme you used last):
-
-```bash
-sudo cp -r sddm/kewlrice /usr/share/sddm/themes/
-sudo install -d -m 755 -o "$USER" -g "$USER" /var/lib/kewlrice-sddm
-printf '[Theme]\nCurrent=kewlrice\n' | sudo tee /etc/sddm.conf.d/30-kewlrice.conf
-~/.config/hypr/theme-switch/theme_switch.py "$(cat ~/.local/state/kewlrice/current-theme 2>/dev/null || echo default)"
-```
-
-6. Make KDE and Qt apps dark so they match the rest:
-
-```bash
-plasma-apply-colorscheme BreezeDark
-```
-
-7. Log out and log back in. That's it.
-
-## Keyboard layout
-
-The setup uses a French keyboard. If you want something else, open `~/.config/hypr/hyprland.lua`, find `kb_layout = "fr"` and change `fr` to your layout, for example `us`.
-
-If you also want French on the login screen and in the text consoles:
-
-```bash
-sudo localectl set-keymap fr
-sudo localectl set-x11-keymap fr
-```
-
-## Shortcuts
-
-| Keys | What it does |
-|---|---|
-| Super + Q | Open the terminal |
-| Super + R | Open the app launcher |
-| Super + E | Open the file manager |
-| Super + C or Alt + F4 | Close the window |
-| Super + F or F11 | Fullscreen on and off |
-| Alt + Tab | Switch apps, hold Alt and tap Tab to pick one (Shift + Tab or the arrows go back), or click it with the mouse, works in fullscreen games too |
-| Super + D | Show the desktop, press again to get your windows back |
-| Super + A | Show all your open apps at once, click one to jump to it, works in fullscreen games too |
-| Super + Z | Snap layouts, pick a layout and which app goes where |
-| Super + Shift + S | Take a snip, then draw on it, blur it or crop it |
-| Super + N | Hide the window |
-| Super + Shift + N | Show the hidden windows |
-| Super + V | Clipboard history, pick something to paste it |
-| Super + Shift + V | Make the window float |
-| Super + 1 to 0 | Go to a workspace |
-| Super + Shift + 1 to 0 | Move the window to a workspace |
-| Super + M | Log out of Hyprland |
-| Super + Tab | Pick a theme from the wallpaper cards, press it again to close |
-| Super + L | Lock the screen |
-| Super + Esc | Power menu: lock, log out, restart, shut down |
-
-Click the volume in the bar to change the volume of each app on its own.
-
-After a snip, right click the image to copy it or save it. Nothing gets saved unless you choose Save as. You can also open the Snipping Tool app from the launcher.
-
-In the Super + A view you can hold Super and drag an app with the left mouse button to move it, or with the right button to resize it. When you close the view, the apps you moved stay where you put them.
-
-## Themes
-
-Press Super + Tab to pick a theme. The colors of the borders, bar, launcher, Alt+Tab menu, clipboard, terminal, prompt, cmatrix, notifications, snipping tool and GTK apps all change right away, and so does the wallpaper. Whatever theme you pick stays after a reboot.
-
-You can also switch from a terminal:
-
-```bash
-~/.config/hypr/theme-switch/theme_switch.py burgundy
-```
-
-18 themes come with the rice, each with its own sounds:
-
-| Theme | Look | Wallpaper in `~/.config/hypr/wallpapers/` |
-|---|---|---|
-| `default` | the purple look, neon frame | `arch-waifu-purple.png` |
-| `burgundy` | deep red, gothic frame | `burgundy-stairs.png` |
-| `arctic` | icy blue, snowflake frame, crystal chimes | `arctic-sky.png` |
-| `slate` | blue-gray space station, sci-fi frame, sonar sounds | `slate-station.png` |
-| `meadow` | green countryside, vine frame, kalimba and birds | `meadow-hills.png` |
-| `stardust` | starry indigo, constellation frame, celesta | `stardust.png` |
-| `highland` | mountain village, celtic frame, flute and lute | `highland.jpg` |
-| `ember` | forest sunset, flame frame, cello and crackling fire | `ember.jpg` |
-| `dusk` | pink beach at dusk, art deco frame, electric piano | `dusk.jpg` |
-| `lilac` | purple Fuji, synthwave frame, darkwave synths | `lilac.jpg` |
-| `citypop` | pink anime city, retro frame, city pop keys | `citypop.jpg` |
-| `blush` | soft pink, ribbon and heart frame, kalimba | `blush.jpg` |
-| `daydream` | pastel clouds, ornate frame, music box, and its own fastfetch layout | `daydream.jpg` |
-| `void` | pure black and white, no frame, no blur, white Arch logo, quiet low drones | `void.png` |
-| `abyss` | deep ocean teal, sci-fi frame, sonar pings and underwater rumble | `abyss.jpg` |
-| `phosphor` | old CRT green on black, no frame, no blur, relay clicks, hum and typewriter keys | `phosphor.png` |
-| `dune` | sand and terracotta sunset, celtic frame, oud and desert wind | `dune.jpg` |
-| `autumn` | rust and orange leaves, vine frame, acoustic guitar and crunching leaves | `autumn.jpg` |
-
-These wallpapers are included in `wallpapers/` and get copied into `~/.config/hypr/wallpapers/` during the install steps above. To add a theme of your own, drop a picture there with your theme's name, otherwise it falls back to a plain color.
-
-To add a theme, make a folder in `~/.config/kewlrice/themes/` with two files:
-
-- `palette`, with one `name=#rrggbb` per line. Copy `themes/burgundy/palette` and change the colors. It needs `background`, `foreground`, `surface`, `primary`, `secondary`, `accent`, `urgent`, `border_active`, `border_inactive` and `color0` through `color15` for the terminal.
-- `wallpaper.png` (or `.jpg`). You can also point to a picture somewhere else with a `wallpaper=` line in `palette`.
-- Optionally `style=` set to one of `plain`, `ornate`, `neon`, `gothic`, `frost`, `hud`, `vine`, `constellation`, `celtic`, `flame`, `deco`, `synth`, `retro` or `ribbon` for the terminal outline, and `terminal_padding=14` to keep text inside it.
-- Optionally `blur=off` to turn off the blur behind apps, `opacity=0.75` for how see-through apps and the terminal are (default `0.8`), and `logo=#rrggbb` for the Arch logo color in fastfetch.
-- Optionally a `sounds` folder with any of the files from `hypr/sounds` (same names, for example `sounds/login.mp3` or `sounds/keys/terminal-key.wav`). Any sounds you leave out just use the normal ones.
-
-The new theme shows up in the Super + Tab menu right away. The files in `templates/` decide which color goes where in each app.
-
-## Lock screen, power menu and control center
-
-- Super + L locks the screen: your wallpaper blurred, a big clock, the date and whatever song is playing.
-- Super + Esc opens the power menu. Log out, restart and shut down all ask you to press a second time so you don't hit them by accident. Each one has its own sound.
-- The gear button at the left of the bar opens the control center: volume and microphone, network, do not disturb, the song that's playing with its cover and controls, and lock and power buttons.
-- The login screen, the lock screen, the power menu and the control center all follow whatever theme you picked last, on their own.
-
-## Changing things
-
-- How see-through apps are: set `opacity=` in your theme's `palette` (default `0.8`). Lower is more see-through.
-- How strong the blur is: change `size` in the `blur` part of `hyprland.lua`.
-- The app sounds: swap `~/.config/hypr/sounds/app-open.mp3` and `app-close.mp3` for your own sounds with the same names.
-- The login and terminal sounds: swap `~/.config/hypr/sounds/login.mp3`, `terminal-open.mp3` and `terminal-ready.mp3`.
-- The typing sounds: swap `~/.config/hypr/sounds/keys/terminal-key.wav` and `terminal-backspace.wav`.
-- The spin sound: swap `~/.config/hypr/sounds/spin.wav`.
-- The theme switch chime: swap `~/.config/hypr/sounds/theme-switch.mp3`.
-- Apps that stay solid: add their class to the `negative:` list next to the `opacity` rule in `hyprland.lua`. Run `hyprctl clients` to find an app's class.
-- Kitty and Konsole stay out of the see-through rule because they already make only their background see-through on their own, so the text stays sharp.
+Built on [Hyprland](https://hyprland.org), [Waybar](https://github.com/Alexays/Waybar), [rofi](https://github.com/davatorium/rofi), [kitty](https://sw.kovidgoyal.net/kitty), [cava](https://github.com/karlstav/cava), [cliphist](https://github.com/sentriz/cliphist), [gtk-layer-shell](https://github.com/wmww/gtk-layer-shell), the [WhiteSur icons](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice, [Heroicons](https://heroicons.com) and [fastfetch](https://github.com/fastfetch-cli/fastfetch). Map data from [Natural Earth](https://www.naturalearthdata.com). Weather by [wttr.in](https://wttr.in).
