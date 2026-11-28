@@ -38,6 +38,7 @@ install -m 755 rust/target/release/popups ~/.config/hypr/popups/popups
 install -m 755 rust/target/release/control-center ~/.config/hypr/control-center/control-center
 install -m 755 rust/target/release/theme-transition ~/.config/hypr/theme-switch/theme-transition
 install -m 755 rust/target/release/theme-picker ~/.config/hypr/theme-switch/theme-picker
+install -m 755 rust/target/release/snipping-tool ~/.config/hypr/snipping-tool/snipping-tool
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch
@@ -53,7 +54,7 @@ install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-swit
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
 
-chmod +x ~/.config/hypr/snipping-tool/snipping_tool.py
+
 
 
 chmod +x ~/.config/waybar/memory.sh ~/.config/waybar/now-playing.sh ~/.config/waybar/album-art.sh

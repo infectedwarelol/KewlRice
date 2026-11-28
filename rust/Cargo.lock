@@ -1034,6 +1034,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "snipping-tool"
+version = "0.1.0"
+dependencies = [
+ "cairo-rs 0.18.5",
+ "chrono",
+ "gdk",
+ "gdk-pixbuf 0.18.5",
+ "glib 0.18.5",
+ "gtk",
+ "kewl-gtk",
+ "kewl-hypr",
+ "serde_json",
+]
+
+[[package]]
 name = "spinning-logo"
 version = "0.1.0"
 dependencies = [

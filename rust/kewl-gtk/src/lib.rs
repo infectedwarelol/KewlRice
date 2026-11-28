@@ -232,6 +232,46 @@ pub fn fullscreen_overlay(
     }
 }
 
+#[derive(Clone)]
+pub struct ThemedImage {
+    pub image: gtk::Image,
+    name: std::rc::Rc<RefCell<String>>,
+    size: i32,
+}
+
+impl ThemedImage {
+    pub fn new(name: &str, size: i32) -> Self {
+        let themed = ThemedImage {
+            image: gtk::Image::new(),
+            name: std::rc::Rc::new(RefCell::new(name.to_owned())),
+            size,
+        };
+        let painter = themed.clone();
+        themed.image.connect_style_updated(move |_| painter.paint());
+        let painter = themed.clone();
+        themed
+            .image
+            .connect_state_flags_changed(move |_, _| painter.paint());
+        themed
+    }
+
+    pub fn paint(&self) {
+        let context = self.image.style_context();
+        let color = rgba_to_hex(&context.color(self.image.state_flags()));
+        if let Some(pixbuf) = icon_pixbuf(&self.name.borrow(), self.size, &color) {
+            self.image.set_from_pixbuf(Some(&pixbuf));
+        }
+    }
+
+    pub fn set_icon(&self, name: &str) {
+        if *self.name.borrow() == name {
+            return;
+        }
+        *self.name.borrow_mut() = name.to_owned();
+        self.paint();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
