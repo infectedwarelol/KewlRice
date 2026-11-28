@@ -1,5 +1,3 @@
-mod sha1;
-
 use cairo::{Context, FillRule, Format, ImageSurface, LineJoin, RadialGradient};
 use globe_render::{BakeParams, BakeSource, bake, build_mips, mip_chain_texels};
 use kewl_hypr::python_random::MersenneTwister;
@@ -122,7 +120,7 @@ fn cache_dir(colors: &Colors) -> PathBuf {
         "[{BUILD_VERSION}, {RUNTIME_WIDTH}, {RUNTIME_HEIGHT}, [{}]]",
         lowered.join(", ")
     );
-    globe_root().join(&sha1::sha1_hex(payload.as_bytes())[..16])
+    globe_root().join(&kewl_hypr::sha1::sha1_hex(payload.as_bytes())[..16])
 }
 
 fn mip_bytes() -> u64 {
