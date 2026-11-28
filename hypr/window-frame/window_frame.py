@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import collections
 import fcntl
 import json
 import math
@@ -6,6 +7,9 @@ import os
 import signal
 import socket
 import sys
+import threading
+import time
+import traceback
 
 import gi
 
@@ -27,6 +31,9 @@ CONFIG_DIR = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"
 COLORS_FILE = os.path.join(CONFIG_DIR, "hypr", "window-frame", "colors.json")
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 LOCK_FILE = os.path.join(RUNTIME_DIR, "kewl-window-frame.lock")
+LOG_FILE = os.path.join(RUNTIME_DIR, "kewl-window-frame.log")
+ERROR_BACKLOG = 20
+FULLSCREEN_MODE = 2
 FALLBACK_COLORS = {
     "background": "#261f30",
     "foreground": "#fbeef3",
@@ -111,11 +118,30 @@ def hyprland_request(command):
     return json.loads(b"".join(chunks) or b"null")
 
 
+def workspace_key(workspace):
+    workspace = workspace or {}
+    return workspace.get("id", workspace.get("name")) or None
+
+
+def is_special(workspace):
+    workspace = workspace or {}
+    return workspace.get("type") == "special" or str(workspace.get("name", "")).startswith("special:") or \
+        (isinstance(workspace.get("id"), int) and workspace["id"] < 0)
+
+
+def visible_workspaces(monitor):
+    return {key for key in (workspace_key(monitor.get("activeWorkspace")), workspace_key(monitor.get("specialWorkspace"))) if key is not None}
+
+
+def is_fullscreen(window):
+    return int(window.get("fullscreen") or 0) >= FULLSCREEN_MODE
+
+
 def stacking_order(windows):
-    tiled = [window for window in windows if not window["floating"] and not window["fullscreen"]]
-    floating = sorted((window for window in windows if window["floating"] and not window["fullscreen"]),
+    tiled = [window for window in windows if not window["floating"] and not is_fullscreen(window)]
+    floating = sorted((window for window in windows if window["floating"] and not is_fullscreen(window)),
                       key=lambda window: -window["focusHistoryID"])
-    fullscreen = [window for window in windows if window["fullscreen"]]
+    fullscreen = [window for window in windows if is_fullscreen(window)]
     return tiled + floating + fullscreen
 
 
@@ -539,21 +565,21 @@ class FrameOverlay:
             abs(geometry.width - monitor["width"] / scale) < 2 and abs(geometry.height - monitor["height"] / scale) < 2
 
     def update(self, monitor, windows, active_address):
-        visible = {monitor["activeWorkspace"]["id"], (monitor.get("specialWorkspace") or {}).get("id")}
+        visible = visible_workspaces(monitor)
         mine = [
             window for window in windows
-            if window.get("mapped", True) and not window.get("hidden") and window["workspace"]["id"] in visible
+            if window.get("mapped", True) and not window.get("hidden") and workspace_key(window.get("workspace")) in visible
         ]
-        mine.sort(key=lambda window: window["workspace"]["id"] < 0)
+        mine.sort(key=lambda window: is_special(window.get("workspace")))
         ordered = []
-        for workspace_id in dict.fromkeys(window["workspace"]["id"] for window in mine):
-            ordered.extend(stacking_order([window for window in mine if window["workspace"]["id"] == workspace_id]))
+        for workspace in dict.fromkeys(workspace_key(window.get("workspace")) for window in mine):
+            ordered.extend(stacking_order([window for window in mine if workspace_key(window.get("workspace")) == workspace]))
         snapshot = [
-            (window["address"], tuple(window["at"]), tuple(window["size"]), window["class"], window["workspace"]["id"])
+            (window["address"], tuple(window["at"]), tuple(window["size"]), window["class"], workspace_key(window.get("workspace")))
             for window in ordered
         ]
         fullscreen = any(
-            window["fullscreen"] and (window["class"] or "").lower() in TERMINAL_CLASSES for window in ordered
+            is_fullscreen(window) and (window["class"] or "").lower() in TERMINAL_CLASSES for window in ordered
         )
         if fullscreen != self.fullscreen:
             self.fullscreen = fullscreen
@@ -565,6 +591,14 @@ class FrameOverlay:
         self.monitor = monitor
         self.windows = snapshot
         self.active_address = active_address
+        self.window.queue_draw()
+
+    def forget(self, address):
+        remaining = [window for window in self.windows if window[0] != address]
+        if len(remaining) == len(self.windows):
+            return
+        self.windows = remaining
+        self.state = None
         self.window.queue_draw()
 
     def on_draw(self, _widget, cr):
@@ -655,22 +689,29 @@ class FrameOverlay:
 
 class WindowFrames:
     def __init__(self):
-        self.colors = load_colors()
         self.colors_modified = colors_modified()
         self.source_modified = source_modified()
+        colors = load_colors()
         display = Gdk.Display.get_default()
-        self.overlays = [FrameOverlay(display.get_monitor(index), self.colors) for index in range(display.get_n_monitors())]
-        self.pending = None
-        self.settle = None
-        self.fast = False
+        self.overlays = [FrameOverlay(display.get_monitor(index), colors) for index in range(display.get_n_monitors())]
         self.buffer = b""
+        self.lock = threading.Lock()
+        self.wake = threading.Event()
+        self.refresh_due = 0.0
+        self.settle_due = math.inf
+        self.last_fetch = -math.inf
+        self.fast = False
+        self.errors = collections.deque(maxlen=ERROR_BACKLOG)
         self.events = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.events.connect(hyprland_socket(".socket2.sock"))
         self.events.setblocking(False)
         GLib.io_add_watch(self.events.fileno(), GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, self.on_events)
-        self.refresh()
-        GLib.timeout_add(POLL_INTERVAL_MS if self.fast else IDLE_POLL_INTERVAL_MS, self.poll)
-        unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.reload_colors)
+        unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.on_reload_signal)
+        threading.Thread(target=self.worker, daemon=True).start()
+
+    def on_reload_signal(self):
+        self.request_refresh(settle=False)
+        return True
 
     def on_events(self, _fd, condition):
         if condition & (GLib.IO_HUP | GLib.IO_ERR):
@@ -688,75 +729,107 @@ class WindowFrames:
             return False
         self.buffer += chunk
         *lines, self.buffer = self.buffer.split(b"\n")
-        names = {line.split(b">>", 1)[0].decode(errors="replace") for line in lines}
+        names = set()
+        for line in lines:
+            name, _, data = line.decode(errors="replace").partition(">>")
+            names.add(name)
+            if name == "closewindow":
+                self.forget_window(data)
         if names & RESTART_EVENTS:
             os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
         if names & REFRESH_EVENTS:
-            self.schedule(EVENT_DELAY_MS)
-            self.schedule_settle()
+            self.request_refresh()
         return True
 
-    def schedule(self, delay):
-        if self.pending is None:
-            self.pending = GLib.timeout_add(delay, self.run_pending)
-
-    def schedule_settle(self):
-        if self.settle is not None:
-            GLib.source_remove(self.settle)
-        self.settle = GLib.timeout_add(SETTLE_DELAY_MS, self.run_once)
-
-    def run_pending(self):
-        self.pending = None
-        self.refresh()
-        return False
-
-    def run_once(self):
-        self.settle = None
-        self.refresh()
-        return False
-
-    def reload_colors(self):
-        modified = colors_modified()
-        if modified != self.colors_modified:
-            self.colors_modified = modified
-            colors = load_colors()
-            for overlay in self.overlays:
-                overlay.colors = colors
-                overlay.state = None
-        self.refresh()
-        return True
-
-    def poll(self):
-        if source_modified() != self.source_modified:
-            os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
-        modified = colors_modified()
-        if modified != self.colors_modified:
-            self.colors_modified = modified
-            colors = load_colors()
-            for overlay in self.overlays:
-                overlay.colors = colors
-                overlay.state = None
-        self.refresh()
-        GLib.timeout_add(POLL_INTERVAL_MS if self.fast else IDLE_POLL_INTERVAL_MS, self.poll)
-        return False
-
-    def refresh(self):
-        try:
-            monitors = hyprland_request("j/monitors") or []
-            windows = hyprland_request("j/clients") or []
-            active = hyprland_request("j/activewindow") or {}
-        except (OSError, ValueError):
+    def forget_window(self, address):
+        address = address.strip().lower()
+        if not address:
             return
-        visible = {monitor["activeWorkspace"]["id"] for monitor in monitors}
-        visible |= {(monitor.get("specialWorkspace") or {}).get("id") for monitor in monitors}
+        if not address.startswith("0x"):
+            address = "0x" + address
+        for overlay in self.overlays:
+            overlay.forget(address)
+
+    def request_refresh(self, settle=True):
+        now = time.monotonic()
+        with self.lock:
+            self.refresh_due = min(self.refresh_due, now + EVENT_DELAY_MS / 1000)
+            if settle:
+                self.settle_due = now + SETTLE_DELAY_MS / 1000
+        self.wake.set()
+
+    def next_fetch_time(self):
+        interval = (POLL_INTERVAL_MS if self.fast else IDLE_POLL_INTERVAL_MS) / 1000
+        with self.lock:
+            return min(self.refresh_due, self.settle_due, self.last_fetch + interval)
+
+    def claim_fetch(self, now):
+        with self.lock:
+            if self.refresh_due <= now:
+                self.refresh_due = math.inf
+            if self.settle_due <= now:
+                self.settle_due = math.inf
+            self.last_fetch = now
+
+    def worker(self):
+        while True:
+            self.wake.clear()
+            self.flush_errors()
+            delay = self.next_fetch_time() - time.monotonic()
+            if delay > 0:
+                self.wake.wait(delay)
+                continue
+            self.claim_fetch(time.monotonic())
+            try:
+                snapshot = self.fetch()
+            except Exception:
+                self.errors.append(traceback.format_exc())
+                continue
+            GLib.idle_add(self.apply, snapshot)
+
+    def fetch(self):
+        monitors = hyprland_request("j/monitors") or []
+        windows = hyprland_request("j/clients") or []
+        active = hyprland_request("j/activewindow") or {}
+        visible = set().union(*(visible_workspaces(monitor) for monitor in monitors))
         self.fast = any(
-            window["floating"] and window["workspace"]["id"] in visible and (window["class"] or "").lower() in TERMINAL_CLASSES
+            workspace_key(window.get("workspace")) in visible and (window.get("class") or "").lower() in TERMINAL_CLASSES
             for window in windows
         )
-        for overlay in self.overlays:
-            monitor = next((monitor for monitor in monitors if overlay.matches(monitor)), None)
-            if monitor:
-                overlay.update(monitor, windows, active.get("address"))
+        modified = colors_modified()
+        colors = load_colors() if modified != self.colors_modified else None
+        return {
+            "monitors": monitors, "windows": windows, "active": active.get("address") if isinstance(active, dict) else None,
+            "colors_modified": modified, "colors": colors, "source_modified": source_modified(),
+        }
+
+    def apply(self, snapshot):
+        try:
+            if snapshot["source_modified"] != self.source_modified:
+                os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
+            if snapshot["colors"] is not None:
+                self.colors_modified = snapshot["colors_modified"]
+                for overlay in self.overlays:
+                    overlay.colors = snapshot["colors"]
+                    overlay.state = None
+            for overlay in self.overlays:
+                monitor = next((monitor for monitor in snapshot["monitors"] if overlay.matches(monitor)), None)
+                if monitor:
+                    overlay.update(monitor, snapshot["windows"], snapshot["active"])
+        except Exception:
+            self.errors.append(traceback.format_exc())
+            self.wake.set()
+        return False
+
+    def flush_errors(self):
+        if not self.errors:
+            return
+        try:
+            with open(LOG_FILE, "a", encoding="utf-8") as log:
+                while self.errors:
+                    log.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {self.errors.popleft()}\n")
+        except OSError:
+            self.errors.clear()
 
 
 def main():

@@ -99,43 +99,34 @@
         "on-click": "~/.config/hypr/launcher.sh"
     },
     "custom/control": {
-        "format": "󰒓",
-        "tooltip-format": "Control center",
-        "on-click": "~/.config/hypr/control-center/control_center.py"
+        "format": " ",
+        "tooltip-format": "Rice settings (right-click: control center)",
+        "on-click": "~/.config/hypr/rice-settings/rice_settings.py",
+        "on-click-right": "~/.config/hypr/control-center/control_center.py"
     },
     "pulseaudio": {
-        "format": "{icon}",
-        "format-bluetooth": "{icon}",
-        "format-muted": "󰝟",
-        "format-icons": {
-            "headphone": "󰋋",
-            "headset": "󰋎",
-            "default": ["󰕿", "󰖀", "󰕾"]
-        },
+        "format": " ",
+        "format-bluetooth": " ",
+        "format-muted": " ",
         "tooltip-format": "Volume {volume}%",
         "scroll-step": 5,
         "on-click": "pkill -x pavucontrol || pavucontrol -t 1",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
     "custom/media-previous": {
-        "format": "󰒮",
-        "tooltip": false,
+        "format": " ",
+        "tooltip-format": "Previous track",
         "on-click": "playerctl previous"
     },
     "custom/media-play": {
         "exec": "bash ~/.config/waybar/media-status.sh",
         "return-type": "json",
-        "format": "{icon}",
-        "format-icons": {
-            "Playing": "󰏤",
-            "Paused": "󰐊",
-            "Stopped": "󰐊"
-        },
+        "format": " ",
         "on-click": "playerctl play-pause"
     },
     "custom/media-next": {
-        "format": "󰒭",
-        "tooltip": false,
+        "format": " ",
+        "tooltip-format": "Next track",
         "on-click": "playerctl next"
     },
     "tray": {
@@ -143,57 +134,47 @@
         "spacing": 8
     },
     "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {
-            "activated": "󰅶",
-            "deactivated": "󰾪"
-        },
+        "format": " ",
         "tooltip-format-activated": "Staying awake",
         "tooltip-format-deactivated": "Sleep allowed"
     },
     "network": {
-        "format-ethernet": "󰈀",
-        "format-wifi": "󰖩",
-        "format-disconnected": "󰖪",
+        "format-ethernet": " ",
+        "format-wifi": " ",
+        "format-disconnected": " ",
         "tooltip-format-ethernet": "{ifname}  {ipaddr}",
         "tooltip-format-wifi": "{essid}  {signalStrength}%",
         "tooltip-format-disconnected": "Offline"
     },
     "cpu": {
         "interval": 5,
-        "format": "󰻠 {usage}%",
+        "format": "{usage}%",
         "tooltip": false
     },
     "custom/memory": {
         "exec": "~/.config/waybar/memory.sh",
         "return-type": "json",
         "interval": 3,
-        "format": "󰍛 {}"
+        "format": "{}"
     },
     "temperature": {
         "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
         "input-filename": "temp1_input",
         "interval": 5,
         "critical-threshold": 80,
-        "format": "󰔏 {temperatureC}°"
+        "format": "{temperatureC}°"
     },
     "custom/device-battery": {
         "exec": "bash ~/.config/waybar/device-battery.sh",
         "return-type": "json",
         "interval": 60,
-        "format": "{icon} {text}",
-        "format-icons": {
-            "headset": "󰁹",
-            "mouse": "󰍽",
-            "keyboard": "󰌌",
-            "default": "󰂄"
-        }
+        "format": "{text}"
     },
     "clock": {
         "interval": 1,
         "justify": "center",
         "on-click": "~/.config/hypr/popups/popup-request calendar",
-        "format": "<span weight='bold' size='11pt'>{0:%H:%M}</span>\n<span size='7.5pt' fgalpha='60%'>{0:%a, %b %d}</span>",
+        "format": "<span fgalpha='72%'>{0:%a %d %b}</span>  <span weight='600' font_features='tnum'>{0:%H:%M}</span>",
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
     },
     "custom/weather-icon": {
@@ -208,7 +189,7 @@
         "interval": 900
     },
     "custom/power": {
-        "format": "󰐥",
+        "format": " ",
         "tooltip-format": "Power menu",
         "on-click": "~/.config/hypr/power-menu/power_menu.py"
     }

@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.expanduser("~/.config/hypr/window-switcher"))
 
 from desktop_icons import icon_names_by_window_class
-from layout_icons import icon_path
+from layout_icons import icon_path, zone_colors
 from layouts import LAYOUTS
 from window_placement import dispatch, hyprctl, place, usable_area
 
@@ -32,7 +32,8 @@ def rofi(rows, extra):
 
 
 def pick_layout():
-    rows = [f"{name}\0icon\x1f{icon_path(i, zones)}\n" for i, (name, zones) in enumerate(LAYOUTS)]
+    colors = zone_colors()
+    rows = [f"{name}\0icon\x1f{icon_path(i, zones, colors)}\n" for i, (name, zones) in enumerate(LAYOUTS)]
     return rofi(rows, ["-theme-str", LAYOUT_MENU_THEME])
 
 

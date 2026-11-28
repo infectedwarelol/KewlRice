@@ -36,11 +36,12 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("wl-clip-persist --clipboard regular")
     hl.exec_cmd("wl-paste --watch cliphist -max-items 100 store")
+    hl.exec_cmd("hypridle")
 end)
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 hl.config({
     general = {
@@ -182,6 +183,7 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd(themeSwitch .. " --menu"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/lock/lock.sh"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/power-menu/power_menu.py"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/rice-settings/rice_settings.py"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 local function ToggleFullscreen()
@@ -557,8 +559,9 @@ overviewEscapeBind = hl.bind("Escape", function() OverviewClose(nil) end)
 overviewClickBind:set_enabled(false)
 overviewEscapeBind:set_enabled(false)
 
-hl.config({ binds = { disable_keybind_grabbing = true } })
+hl.config({ binds = { disable_keybind_grabbing = true, drag_center_window = false } })
 hl.config({ decoration = { dim_special = 0 } })
+hl.config({ decoration = { wobble = { enabled = true, mesh = 20, intensity = 0.15, damping = 14 } } })
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/window-switcher/window_switcher.py $(date +%s.%N)"), { non_consuming = true, dont_inhibit = true })
 local terminalKeySoundFile       = os.getenv("HOME") .. "/.config/hypr/sounds/keys/terminal-key.wav"
 local terminalBackspaceSoundFile = os.getenv("HOME") .. "/.config/hypr/sounds/keys/terminal-backspace.wav"
@@ -661,6 +664,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "flamewm-nested-fullscreen",
+    match = { title = "^winit window$" },
+
+    fullscreen = true,
+})
+
+hl.window_rule({
     name  = "move-hyprland-run",
     match = { class = "hyprland-run" },
 
@@ -670,7 +680,7 @@ hl.window_rule({
 
 hl.window_rule({
     name  = "transparent-apps",
-    match = { class = "negative:^(kitty|org\\.kde\\.konsole|Minecraft.*|com\\.mojang\\.minecraft|mpv|snipping-tool|steam|steam_app_.*|steamwebhelper|crunchyroll)$" },
+    match = { class = "negative:^(kitty|org\\.kde\\.konsole|Minecraft.*|com\\.mojang\\.minecraft|mpv|snipping-tool|steam|steam_app_.*|steamwebhelper|crunchyroll|org\\.vinegarhq\\.Sober)$" },
 
     opacity = string.format("%s %s %s", themeColors.opacity, themeColors.opacity, themeColors.opacity),
 })
@@ -749,15 +759,6 @@ hl.window_rule({
     no_anim = true,
 })
 
-hl.window_rule({
-    name  = "spotify-lite",
-    match = { class = "^([Ss]potify)$" },
-
-    no_blur   = true,
-    no_shadow = true,
-    no_anim   = true,
-})
-
 dofile(os.getenv("HOME") .. "/.config/hypr/omarchy_fx.lua")
 
 local windowGrabPlugin = os.getenv("HOME") .. "/.local/share/hyprland/plugins/kewl-window-grab.so"
@@ -767,3 +768,28 @@ if windowGrabFile then
     hl.permission({ binary = windowGrabPlugin, type = "plugin", mode = "allow" })
     hl.plugin.load(windowGrabPlugin)
 end
+
+hl.window_rule({
+    name  = "sober-opaque",
+    match = { class = "^org\\.vinegarhq\\.Sober$" },
+
+    opaque  = true,
+    no_blur = true,
+})
+-- >>> rice-settings >>>
+-- rice-settings-state {"blur_enabled": true, "blur_passes": 3, "animations": false}
+function RiceSettingsScreenOff() hl.dispatch(hl.dsp.dpms({ action = "off" })) end
+function RiceSettingsScreenOn() hl.dispatch(hl.dsp.dpms({ action = "on" })) end
+hl.layer_rule({ name = "rice-settings-glass", match = { namespace = "^kewl-rice-settings$" }, blur = true, ignore_alpha = 0.2, animation = "popin 94%" })
+hl.config({
+    decoration = { blur = { enabled = true, passes = 3 } },
+    animations = { enabled = false },
+})
+-- <<< rice-settings <<<
+
+hl.window_rule({
+    name  = "hide-claude-from-capture",
+    match = { class = "^(com\\.anthropic\\.Claude|claude-account[0-9]+)$" },
+
+    no_screen_share = true,
+})

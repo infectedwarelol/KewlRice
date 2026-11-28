@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 
 import cairo
 import gi
@@ -9,13 +10,17 @@ gi.require_version("Gdk", "3.0")
 gi.require_foreign("cairo")
 from gi.repository import Gdk, Gtk
 
+sys.path.insert(0, os.path.expanduser("~/.config/hypr/icons"))
+from heroicons import themed_image
+
+BUTTON_ICON_SIZE = 16
 SHUTTER_SOUND = os.path.expanduser("~/.config/hypr/sounds/screenshot.mp3")
 
 MODES = [
-    ("rectangle", "Rectangular snip", "draw-rectangle"),
-    ("freeform", "Freeform snip", "draw-freehand"),
+    ("rectangle", "Rectangular snip", "stop"),
+    ("freeform", "Freeform snip", "pencil"),
     ("window", "Window snip", "window"),
-    ("fullscreen", "Fullscreen snip", "view-fullscreen"),
+    ("fullscreen", "Fullscreen snip", "arrows-pointing-out"),
 ]
 
 
@@ -59,14 +64,14 @@ class SnipOverlay(Gtk.Window):
         toolbar.set_margin_top(16)
         for mode, tooltip, icon in MODES:
             button = Gtk.ToggleButton()
-            button.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR))
+            button.set_image(themed_image(icon, BUTTON_ICON_SIZE))
             button.set_tooltip_text(tooltip)
             button.connect("toggled", self.on_mode_toggled, mode)
             self.mode_buttons[mode] = button
             toolbar.pack_start(button, False, False, 0)
         toolbar.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
         close = Gtk.Button()
-        close.set_image(Gtk.Image.new_from_icon_name("window-close", Gtk.IconSize.LARGE_TOOLBAR))
+        close.set_image(themed_image("x-mark", BUTTON_ICON_SIZE))
         close.set_tooltip_text("Close")
         close.connect("clicked", lambda _: self.finish(None))
         toolbar.pack_start(close, False, False, 0)

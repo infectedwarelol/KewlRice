@@ -25,6 +25,9 @@ try:
 except (ValueError, ImportError):
     unix_signal_add = GLib.unix_signal_add
 
+sys.path.insert(0, str(Path.home() / ".config" / "hypr" / "icons"))
+from heroicons import icon_pixbuf
+
 HOME = Path.home()
 THEME_SWITCH_DIR = Path(__file__).resolve().parent.parent / "theme-switch"
 POWER_MENU = HOME / ".config" / "hypr" / "power-menu" / "power_menu.py"
@@ -41,6 +44,10 @@ ART_CACHE_LIMIT = 100
 REFRESH_MILLISECONDS = 1000
 SINK = "@DEFAULT_AUDIO_SINK@"
 SOURCE = "@DEFAULT_AUDIO_SOURCE@"
+BUTTON_ICON_SIZE = 16
+TILE_ICON_SIZE = 20
+ART_ICON_SIZE = 32
+ON_LIGHT_COLOR = "#18181b"
 
 
 def load_palette():
@@ -52,6 +59,15 @@ def load_palette():
         return {key: palette.get(key, value) for key, value in FALLBACK_COLORS.items()}
     except Exception:
         return dict(FALLBACK_COLORS)
+
+
+def animations_enabled():
+    return Gtk.Settings.get_default().props.gtk_enable_animations
+
+
+def label_control(widget, text):
+    widget.set_tooltip_text(text)
+    widget.get_accessible().set_name(text)
 
 
 def rgba(color, alpha):
@@ -70,8 +86,8 @@ def stylesheet(palette):
         padding: 16px;
     }}
     .panel label {{ color: {palette['foreground']}; font-family: "Noto Sans"; }}
-    .title {{ font-size: 16px; font-weight: bold; }}
-    .muted {{ color: {rgba(palette['foreground'], 0.6)}; font-size: 11px; }}
+    .title {{ font-size: 1.2rem; font-weight: bold; }}
+    .muted {{ color: {rgba(palette['foreground'], 0.6)}; font-size: 0.825rem; }}
     .section {{
         background-color: {rgba(palette['surface'], 0.85)};
         border-radius: 14px;
@@ -87,8 +103,7 @@ def stylesheet(palette):
         text-shadow: none;
         -gtk-icon-shadow: none;
     }}
-    .icon-button {{ min-width: 36px; min-height: 36px; padding: 0; font-family: "JetBrainsMono Nerd Font"; font-size: 15px; }}
-    .icon-button label, .media-button label {{ font-family: "JetBrainsMono Nerd Font"; }}
+    .icon-button {{ min-width: 36px; min-height: 36px; padding: 0; }}
     .icon-button:hover, .tile:hover, .media-button:hover, .footer-button:hover {{
         background-color: {rgba(palette['accent'], 0.25)};
     }}
@@ -98,10 +113,10 @@ def stylesheet(palette):
     }}
     .active label {{ color: {palette['background']}; }}
     .tile {{ padding: 10px 12px; min-height: 52px; }}
-    .tile-icon {{ font-family: "JetBrainsMono Nerd Font"; font-size: 18px; }}
-    .tile-name {{ font-size: 12px; font-weight: bold; }}
-    .tile-state {{ font-size: 10px; }}
-    .media-button {{ min-width: 38px; min-height: 34px; padding: 0; font-size: 15px; }}
+    .tile-icon {{ min-width: 24px; }}
+    .tile-name {{ font-size: 0.9rem; font-weight: bold; }}
+    .tile-state {{ font-size: 0.75rem; }}
+    .media-button {{ min-width: 38px; min-height: 34px; padding: 0; }}
     .footer-button {{ padding: 8px 12px; }}
     scale trough {{
         background-color: {rgba(palette['foreground'], 0.12)};
@@ -118,12 +133,12 @@ def stylesheet(palette):
     scale slider {{
         background-color: {palette['foreground']};
         border-radius: 10px;
-        min-width: 16px;
-        min-height: 16px;
+        min-width: 20px;
+        min-height: 20px;
         border: none;
         box-shadow: none;
     }}
-    .song {{ font-size: 13px; font-weight: bold; }}
+    .song {{ font-size: 0.975rem; font-weight: bold; }}
     .art {{ border-radius: 10px; }}
     """
 
@@ -148,8 +163,8 @@ def network_status():
         kind, _, rest = line.partition(":")
         state, _, connection = rest.partition(":")
         if state == "connected" and kind in ("ethernet", "wifi"):
-            return ("\U000f0200" if kind == "ethernet" else "\U000f05a9"), connection or kind.title()
-    return "\U000f0319", "Offline"
+            return ("globe-alt" if kind == "ethernet" else "wifi"), connection or kind.title()
+    return "signal-slash", "Offline"
 
 
 def dnd_enabled():
@@ -269,14 +284,14 @@ class ControlCenter:
         title = Gtk.Label(label="Control center", xalign=0)
         title.get_style_context().add_class("title")
         panel.pack_start(title, False, False, 0)
-        self.volume_button, self.volume_scale = self.slider_row(panel, SINK, "\U000f057e")
-        self.mic_button, self.mic_scale = self.slider_row(panel, SOURCE, "\U000f036c")
+        self.volume_button, self.volume_scale = self.slider_row(panel, SINK, "speaker-wave", "Mute or unmute output")
+        self.mic_button, self.mic_scale = self.slider_row(panel, SOURCE, "microphone", "Mute or unmute microphone")
         tiles = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         panel.pack_start(tiles, False, False, 0)
-        self.network_tile = self.tile("\U000f0200", "Network", "")
-        self.dnd_tile = self.tile("\U000f009b", "Do not disturb", "")
+        self.network_tile = self.tile("globe-alt", "Network", "")
+        self.dnd_tile = self.tile("bell-slash", "Do not disturb", "")
         self.dnd_tile.connect("clicked", self.toggle_dnd)
-        self.media_tile = self.tile("\U000f075a", "Media", "")
+        self.media_tile = self.tile("musical-note", "Media", "")
         self.media_tile.connect("clicked", lambda *_: run(["playerctl", "play-pause"]) or self.refresh())
         tiles.attach(self.network_tile, 0, 0, 1, 1)
         tiles.attach(self.dnd_tile, 1, 0, 1, 1)
@@ -294,8 +309,11 @@ class ControlCenter:
         self.artist.set_ellipsize(3)
         self.artist.get_style_context().add_class("muted")
         controls = Gtk.Box(spacing=6)
-        for glyph, action in (("\U000f04ae", "previous"), ("\U000f040a", "play-pause"), ("\U000f04ad", "next")):
-            button = Gtk.Button(label=glyph)
+        for icon_name, action, text in (("backward", "previous", "Previous track"), ("play", "play-pause", "Play or pause"), ("forward", "next", "Next track")):
+            button = Gtk.Button()
+            button.icon_image = self.icon_image(icon_name, BUTTON_ICON_SIZE)
+            button.add(button.icon_image)
+            label_control(button, text)
             button.get_style_context().add_class("media-button")
             button.connect("clicked", lambda _button, command=action: self.media(command))
             controls.pack_start(button, False, False, 0)
@@ -307,34 +325,57 @@ class ControlCenter:
         self.media_box.pack_start(details, True, True, 0)
         panel.pack_start(self.media_box, False, False, 0)
         footer = Gtk.Box(spacing=10, homogeneous=True)
-        for label, handler in (("\U000f033e  Lock", self.lock), ("\U000f0425  Power", self.power)):
-            button = Gtk.Button(label=label)
+        for icon_name, label, handler in (("lock-closed", "Lock", self.lock), ("power", "Power", self.power)):
+            button = Gtk.Button()
             button.get_style_context().add_class("footer-button")
-            button.get_child().set_name("footer-label")
+            content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            content.pack_start(self.icon_image(icon_name, BUTTON_ICON_SIZE), False, False, 0)
+            text = Gtk.Label(label=label)
+            text.set_name("footer-label")
+            content.pack_start(text, False, False, 0)
+            button.add(content)
             button.connect("clicked", handler)
             footer.pack_start(button, True, True, 0)
         panel.pack_start(footer, False, False, 0)
 
-    def slider_row(self, panel, target, glyph):
+    def icon_image(self, name, size, active=False):
+        image = Gtk.Image()
+        self.paint_icon(image, name, size, active)
+        return image
+
+    def paint_icon(self, image, name, size, active=False):
+        state = (name, size, active)
+        if getattr(image, "icon_state", None) == state:
+            return
+        pixbuf = icon_pixbuf(name, size, ON_LIGHT_COLOR if active else self.palette["foreground"])
+        if pixbuf:
+            image.set_from_pixbuf(pixbuf)
+            image.icon_state = state
+
+    def slider_row(self, panel, target, icon_name, text):
         row = Gtk.Box(spacing=10)
         row.get_style_context().add_class("section")
-        button = Gtk.Button(label=glyph)
+        button = Gtk.Button()
+        button.icon_image = self.icon_image(icon_name, BUTTON_ICON_SIZE)
+        button.add(button.icon_image)
+        label_control(button, text)
         button.get_style_context().add_class("icon-button")
         button.connect("clicked", lambda *_: run(["wpctl", "set-mute", target, "toggle"]) or self.refresh())
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         scale.set_draw_value(False)
         scale.set_hexpand(True)
+        scale.get_accessible().set_name("Output volume" if target == SINK else "Microphone volume")
         scale.connect("value-changed", lambda widget: self.set_volume(target, widget.get_value()))
         row.pack_start(button, False, False, 0)
         row.pack_start(scale, True, True, 0)
         panel.pack_start(row, False, False, 0)
         return button, scale
 
-    def tile(self, glyph, name, state):
+    def tile(self, icon_name, name, state):
         button = Gtk.Button()
         button.get_style_context().add_class("tile")
         box = Gtk.Box(spacing=10)
-        icon = Gtk.Label(label=glyph)
+        icon = self.icon_image(icon_name, TILE_ICON_SIZE)
         icon.get_style_context().add_class("tile-icon")
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         title = Gtk.Label(label=name, xalign=0)
@@ -347,7 +388,8 @@ class ControlCenter:
         box.pack_start(icon, False, False, 0)
         box.pack_start(texts, True, True, 0)
         button.add(box)
-        button.icon_label = icon
+        button.icon_image = icon
+        button.icon_name = icon_name
         button.value_label = value
         return button
 
@@ -357,6 +399,8 @@ class ControlCenter:
             context.add_class("active")
         else:
             context.remove_class("active")
+        if hasattr(widget, "icon_name"):
+            self.paint_icon(widget.icon_image, widget.icon_name, TILE_ICON_SIZE, active)
 
     def set_volume(self, target, value):
         if not self.updating:
@@ -402,9 +446,9 @@ class ControlCenter:
         if snapshot is None:
             return False
         self.updating = True
-        for target, button, scale, glyphs in (
-            (SINK, self.volume_button, self.volume_scale, ("\U000f057e", "\U000f075f")),
-            (SOURCE, self.mic_button, self.mic_scale, ("\U000f036c", "\U000f036d")),
+        for target, button, scale, icon_names in (
+            (SINK, self.volume_button, self.volume_scale, ("speaker-wave", "speaker-x-mark")),
+            (SOURCE, self.mic_button, self.mic_scale, ("microphone", "microphone-slash")),
         ):
             volume, muted = snapshot["volumes"][target]
             if volume is None:
@@ -412,11 +456,12 @@ class ControlCenter:
                 continue
             if not scale.has_grab():
                 scale.set_value(min(100, volume))
-            button.set_label(glyphs[1] if muted else glyphs[0])
             self.set_active(button, muted)
+            self.paint_icon(button.icon_image, icon_names[1] if muted else icon_names[0], BUTTON_ICON_SIZE, muted)
         self.updating = False
-        icon, name = snapshot["network"]
-        self.network_tile.icon_label.set_label(icon)
+        icon_name, name = snapshot["network"]
+        self.network_tile.icon_name = icon_name
+        self.paint_icon(self.network_tile.icon_image, icon_name, TILE_ICON_SIZE, self.network_tile.get_style_context().has_class("active"))
         self.network_tile.value_label.set_label(name)
         dnd = snapshot["dnd"]
         self.dnd_tile.value_label.set_label("On" if dnd else "Off")
@@ -426,7 +471,7 @@ class ControlCenter:
             self.media_box.show()
             self.song.set_label(state["title"] or "Unknown title")
             self.artist.set_label(state["artist"] or "")
-            self.play_button.set_label("\U000f03e4" if state["status"] == "Playing" else "\U000f040a")
+            self.paint_icon(self.play_button.icon_image, "pause" if state["status"] == "Playing" else "play", BUTTON_ICON_SIZE)
             self.media_tile.value_label.set_label(state["status"])
             self.set_active(self.media_tile, state["status"] == "Playing")
             if state["art"] != self.art_url:
@@ -457,7 +502,8 @@ class ControlCenter:
         if pixbuf:
             self.art.set_from_pixbuf(pixbuf)
         else:
-            self.art.set_from_icon_name("audio-x-generic", Gtk.IconSize.DIALOG)
+            self.art.icon_state = None
+            self.paint_icon(self.art, "musical-note", ART_ICON_SIZE)
         return False
 
     def on_key(self, _widget, event):
@@ -474,7 +520,7 @@ class ControlCenter:
             Gtk.main_quit()
             return
         self.revealer.set_reveal_child(False)
-        GLib.timeout_add(190, lambda: Gtk.main_quit() or False)
+        GLib.timeout_add(190 if animations_enabled() else 0, lambda: Gtk.main_quit() or False)
 
     def run(self):
         self.window.show_all()

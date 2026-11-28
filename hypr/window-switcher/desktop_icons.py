@@ -3,8 +3,8 @@ import json
 import os
 
 APPLICATION_DIRS = [
-    "/usr/share/applications",
     os.path.expanduser("~/.local/share/applications"),
+    "/usr/share/applications",
     "/var/lib/flatpak/exports/share/applications",
 ]
 CACHE_FILE = os.path.join(

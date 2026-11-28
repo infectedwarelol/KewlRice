@@ -29,7 +29,7 @@ tooltip label {
 #controls,
 #datetime,
 #status {
-    background-color: alpha(@kewl_background, 0.72);
+    background-color: alpha(@kewl_background, 0.88);
     border: 1px solid alpha(@kewl_foreground, 0.08);
     border-radius: 999px;
 }
@@ -38,7 +38,7 @@ tooltip label {
     min-width: 33px;
     margin-right: 6px;
     padding: 0 5px 0 0;
-    font-size: 17px;
+    font-size: 1.308em;
     color: @kewl_accent;
 }
 
@@ -58,7 +58,7 @@ tooltip label {
 #image.album-art,
 #image.visualizer,
 #custom-now-playing:not(.stopped) {
-    background-color: alpha(@kewl_background, 0.72);
+    background-color: alpha(@kewl_background, 0.88);
     border-top: 1px solid alpha(@kewl_foreground, 0.08);
     border-bottom: 1px solid alpha(@kewl_foreground, 0.08);
 }
@@ -83,11 +83,11 @@ tooltip label {
 #custom-workspaces.multiple {
     margin-left: 6px;
     padding: 0 12px;
-    background-color: alpha(@kewl_background, 0.72);
+    background-color: alpha(@kewl_background, 0.88);
     border: 1px solid alpha(@kewl_foreground, 0.08);
     border-radius: 999px;
     color: @kewl_accent;
-    font-size: 11px;
+    font-size: 0.846em;
 }
 
 #custom-workspaces.multiple:hover {
@@ -95,7 +95,7 @@ tooltip label {
 }
 
 #custom-now-playing {
-    font-size: 12px;
+    font-size: 0.923em;
     color: @kewl_foreground;
 }
 
@@ -120,7 +120,7 @@ tooltip label {
     margin: 5px 2px;
     border-radius: 999px;
     color: alpha(@kewl_foreground, 0.85);
-    font-size: 14px;
+    font-size: 1.077em;
 }
 
 #custom-control:hover,
@@ -135,7 +135,7 @@ tooltip label {
 
 #pulseaudio.muted,
 #custom-media-play.stopped {
-    color: alpha(@kewl_foreground, 0.4);
+    color: alpha(@kewl_foreground, 0.55);
 }
 
 #custom-media-play.playing {
@@ -155,7 +155,7 @@ tooltip label {
     background-color: alpha(@kewl_surface, 0.75);
     border: 1px solid alpha(@kewl_foreground, 0.08);
     color: alpha(@kewl_foreground, 0.9);
-    font-size: 12px;
+    font-size: 0.923em;
 }
 
 #idle_inhibitor,
@@ -194,32 +194,32 @@ tooltip label {
 }
 
 #datetime {
-    padding: 0 14px;
+    padding: 0 4px;
 }
 
 #custom-weather-icon {
-    padding: 0 8px 0 0;
+    padding: 0;
     color: @kewl_accent;
-    font-size: 18px;
 }
 
 #custom-weather {
-    padding: 0 14px 0 0;
+    padding: 0 12px 0 0;
     color: @kewl_foreground;
-    font-size: 11px;
+    font-family: "Noto Sans", sans-serif;
+    font-weight: 600;
+    font-size: 1em;
 }
 
 #clock {
-    padding: 0 0 0 14px;
-    margin: 4px 0;
-    border-left: 1px solid alpha(@kewl_foreground, 0.15);
+    padding: 0 12px 0 0;
     color: @kewl_foreground;
-    font-size: 11px;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 1em;
 }
 
 #custom-weather-icon.unavailable,
 #custom-weather.unavailable {
-    color: alpha(@kewl_foreground, 0.4);
+    color: alpha(@kewl_foreground, 0.55);
 }
 
 #tray > .needs-attention {
@@ -230,3 +230,135 @@ tooltip label {
 #custom-power {
     color: @kewl_urgent;
 }
+#custom-control,
+#pulseaudio,
+#custom-media-previous,
+#custom-media-play,
+#custom-media-next,
+#custom-power,
+#idle_inhibitor,
+#network,
+#custom-weather-icon {
+    min-width: 28px;
+    min-height: 28px;
+    background-size: 16px 16px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#cpu,
+#custom-memory,
+#temperature,
+#custom-device-battery {
+    min-height: 28px;
+    padding-left: 31px;
+    background-size: 16px 16px;
+    background-position: 9px center;
+    background-repeat: no-repeat;
+}
+
+#custom-control {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/cog-6-tooth-foreground.svg");
+}
+
+#pulseaudio {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/speaker-wave-foreground.svg");
+}
+
+#pulseaudio.muted {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/speaker-x-mark-muted.svg");
+}
+
+#custom-media-previous {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/backward-foreground.svg");
+}
+
+#custom-media-next {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/forward-foreground.svg");
+}
+
+#custom-media-play {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/play-foreground.svg");
+}
+
+#custom-media-play.playing {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/pause-accent.svg");
+}
+
+#custom-media-play.stopped {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/play-muted.svg");
+}
+
+#custom-power {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/power-urgent.svg");
+}
+
+#idle_inhibitor {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/eye-slash-foreground.svg");
+}
+
+#idle_inhibitor.activated {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/eye-background.svg");
+}
+
+#network {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/globe-alt-foreground.svg");
+}
+
+#network.wifi {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/wifi-foreground.svg");
+}
+
+#network.disconnected,
+#network.disabled {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/signal-slash-urgent.svg");
+}
+
+#cpu {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/cpu-chip-foreground.svg");
+}
+
+#custom-memory {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/circle-stack-foreground.svg");
+}
+
+#temperature {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/fire-foreground.svg");
+}
+
+#temperature.critical {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/fire-urgent.svg");
+}
+
+#custom-device-battery {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/battery-50-foreground.svg");
+}
+
+#custom-device-battery.medium {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/battery-50-yellow.svg");
+}
+
+#custom-device-battery.low,
+#custom-device-battery.critical {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/battery-50-red.svg");
+}
+
+#custom-device-battery.charging {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/battery-50-accent.svg");
+}
+
+#custom-weather-icon.sun {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/sun-accent.svg");
+}
+
+#custom-weather-icon.cloud {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/cloud-accent.svg");
+}
+
+#custom-weather-icon.bolt {
+    background-image: url("/home/jules/.config/hypr/icons/themed/waybar/bolt-accent.svg");
+}
+/* >>> rice-settings >>> */
+/* rice-settings-state {"font_size": 13} */
+* { font-size: 13px; }
+/* <<< rice-settings <<< */

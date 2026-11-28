@@ -3,6 +3,12 @@ fish_add_path -g $HOME/.local/bin $HOME/.npm-global/bin
 
 status is-interactive; or return
 
+if set -q GNOME_MACOS_RICE
+    set -g fish_greeting
+    alias grep 'grep --color=auto'
+    return
+end
+
 set -g fish_greeting
 set -g _primary '155;89;255'
 set -g _foreground '230;237;243'

@@ -21,6 +21,9 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell, Playerctl
 
 import cairo
 
+sys.path.insert(0, str(Path.home() / ".config" / "hypr" / "icons"))
+from heroicons import icon_pixbuf, rgba_to_hex
+
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "kewlrice" / "album-art"
 ART_CACHE_LIMIT = 100
@@ -30,6 +33,8 @@ ART_SIZE = 168
 CALENDAR_CELL = 34
 POSITION_INTERVAL_MS = 500
 REOPEN_GUARD_SECONDS = 0.35
+BUTTON_ICON_SIZE = 16
+ON_LIGHT_COLOR = "#18181b"
 FALLBACK_COLORS = """
 @define-color kewl_foreground #e6edf3;
 @define-color kewl_background #1a1626;
@@ -46,24 +51,25 @@ STYLE = """
     color: @kewl_foreground;
     font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
 }
-.kewl-popup .weekday { font-size: 20px; font-weight: bold; color: @kewl_accent; }
-.kewl-popup .date { font-size: 12px; color: alpha(@kewl_foreground, 0.7); margin-bottom: 8px; }
-.kewl-popup .month { font-size: 14px; font-weight: bold; }
-.kewl-popup button.month-step { font-size: 12px; min-width: 30px; min-height: 30px; color: @kewl_accent; }
-.kewl-popup .day-name { font-size: 11px; font-weight: bold; color: @kewl_accent; }
-.kewl-popup .day { font-size: 13px; border-radius: 999px; }
-.kewl-popup .day.outside { color: alpha(@kewl_foreground, 0.3); }
+.kewl-popup .weekday { font-size: 1.5rem; font-weight: bold; color: @kewl_accent; }
+.kewl-popup .date { font-size: 0.9rem; color: alpha(@kewl_foreground, 0.7); margin-bottom: 8px; }
+.kewl-popup .month { font-size: 1.05rem; font-weight: bold; }
+.kewl-popup button.month-step { font-size: 0.9rem; min-width: 30px; min-height: 30px; color: @kewl_accent; }
+.kewl-popup .day-name { font-size: 0.825rem; font-weight: bold; color: @kewl_accent; }
+.kewl-popup .day { font-size: 0.975rem; border-radius: 999px; }
+.kewl-popup .day.outside { color: alpha(@kewl_foreground, 0.55); }
 .kewl-popup .day.today { background-color: @kewl_accent; color: @kewl_background; font-weight: bold; }
-.kewl-popup .title { font-size: 16px; font-weight: bold; }
-.kewl-popup .artist { font-size: 13px; color: @kewl_accent; }
-.kewl-popup .album { font-size: 11px; color: alpha(@kewl_foreground, 0.6); }
-.kewl-popup .time { font-size: 10px; color: alpha(@kewl_foreground, 0.65); }
+.kewl-popup .title { font-size: 1.2rem; font-weight: bold; }
+.kewl-popup .artist { font-size: 0.975rem; color: @kewl_accent; }
+.kewl-popup .album { font-size: 0.825rem; color: alpha(@kewl_foreground, 0.6); }
+.kewl-popup .time { font-size: 0.75rem; color: alpha(@kewl_foreground, 0.65); }
 .kewl-popup button {
     background: transparent;
+    background-image: none;
     border: none;
     box-shadow: none;
     color: @kewl_foreground;
-    font-size: 18px;
+    font-size: 1.35rem;
     min-width: 40px;
     min-height: 36px;
     border-radius: 999px;
@@ -144,6 +150,32 @@ def prune_art_cache():
         path.unlink(missing_ok=True)
 
 
+def paint_button_icon(button):
+    context = button.get_style_context()
+    color = ON_LIGHT_COLOR if context.has_class("play") else rgba_to_hex(context.get_color(Gtk.StateFlags.NORMAL))
+    pixbuf = icon_pixbuf(button.icon_name, BUTTON_ICON_SIZE, color)
+    if pixbuf:
+        button.icon_image.set_from_pixbuf(pixbuf)
+
+
+def set_button_icon(button, name):
+    if getattr(button, "icon_name", None) == name:
+        return
+    button.icon_name = name
+    paint_button_icon(button)
+
+
+def icon_button(name, text):
+    button = Gtk.Button()
+    button.icon_image = Gtk.Image()
+    button.add(button.icon_image)
+    button.set_tooltip_text(text)
+    button.get_accessible().set_name(text)
+    button.icon_name = name
+    button.connect("style-updated", paint_button_icon)
+    return button
+
+
 def format_time(microseconds):
     seconds = max(0, int(microseconds // 1_000_000))
     return f"{seconds // 60}:{seconds % 60:02d}"
@@ -169,7 +201,6 @@ class Popup:
         self.window.set_app_paintable(True)
         self.window.connect("draw", self.on_window_draw)
         self.window.connect("key-press-event", self.on_key)
-        self.window.connect("focus-out-event", lambda *_: GLib.timeout_add(120, self.close_if_unfocused) and False)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.box.get_style_context().add_class("kewl-popup")
         self.window.add(self.box)
@@ -178,6 +209,7 @@ class Popup:
         cr.set_operator(cairo.OPERATOR_SOURCE)
         cr.set_source_rgba(0, 0, 0, 0)
         cr.paint()
+        cr.set_operator(cairo.OPERATOR_OVER)
         return False
 
     def show(self):
@@ -188,11 +220,6 @@ class Popup:
         if event.keyval == Gdk.KEY_Escape:
             self.close()
             return True
-        return False
-
-    def close_if_unfocused(self):
-        if not self.closed and not self.window.has_toplevel_focus():
-            self.close()
         return False
 
     def close(self):
@@ -217,8 +244,8 @@ class CalendarPopup(Popup):
         date = Gtk.Label(label=self.today.strftime("%B %d, %Y"))
         date.get_style_context().add_class("date")
         navigation = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, halign=Gtk.Align.CENTER, spacing=6)
-        previous = Gtk.Button(label="\uf053")
-        following = Gtk.Button(label="\uf054")
+        previous = icon_button("chevron-left", "Previous month")
+        following = icon_button("chevron-right", "Next month")
         for button, step in ((previous, -1), (following, 1)):
             button.get_style_context().add_class("month-step")
             button.connect("clicked", self.on_step, step)
@@ -293,8 +320,8 @@ class PlayerPopup(Popup):
         times.pack_end(self.total, True, True, 0)
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6, halign=Gtk.Align.CENTER)
         self.play_button = None
-        for glyph, action, css in (("\U000f04ae", "previous", None), ("\U000f040a", "play_pause", "play"), ("\U000f04ad", "next", None)):
-            button = Gtk.Button(label=glyph)
+        for icon_name, action, css, text in (("backward", "previous", None, "Previous track"), ("play", "play_pause", "play", "Play or pause"), ("forward", "next", None, "Next track")):
+            button = icon_button(icon_name, text)
             button.connect("clicked", self.on_control, action)
             if css:
                 button.get_style_context().add_class(css)
@@ -404,7 +431,7 @@ class PlayerPopup(Popup):
     def update_status(self):
         playing = bool(self.player) and self.player.props.playback_status == Playerctl.PlaybackStatus.PLAYING
         if self.play_button:
-            self.play_button.set_label("\U000f03e4" if playing else "\U000f040a")
+            set_button_icon(self.play_button, "pause" if playing else "play")
         return False
 
     def update_position(self):

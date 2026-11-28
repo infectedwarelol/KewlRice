@@ -13,7 +13,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell, Pango
 
 import cairo
 
@@ -48,6 +48,7 @@ WHITE = (1.0, 1.0, 1.0)
 BLACK = (0.0, 0.0, 0.0)
 CITY_WARMTH = (1.0, 0.78, 0.5)
 FONT = "Noto Sans"
+BASE_FONT_POINTS = 10
 YAW_FREQUENCY = 11.0
 SCALE_FREQUENCY = 16.0
 OPEN_FREQUENCY = 15.0
@@ -319,9 +320,13 @@ class PlanetSwitcher:
         self.yaw_travel = 0.0
         self.idle_offset = 0.0
         self.cloud_drift = 0.0
+        settings = Gtk.Settings.get_default()
+        self.reduce_motion = not settings.props.gtk_enable_animations
+        font_points = Pango.FontDescription.from_string(settings.props.gtk_font_name).get_size() / Pango.SCALE
+        self.text_scale = font_points / BASE_FONT_POINTS if font_points > 0 else 1.0
         self.scales = [1.0 if index == self.selected_index() else 0.0 for index in range(self.count)]
         self.scale_velocities = [0.0] * self.count
-        self.open_error = OPEN_SCALE - 1.0
+        self.open_error = 0.0 if self.reduce_motion else OPEN_SCALE - 1.0
         self.open_velocity = 0.0
         self.opened_at = None
         self.closing_at = None
@@ -365,7 +370,7 @@ class PlanetSwitcher:
         for name in candidates + [FALLBACK_ICON]:
             if os.path.isabs(name):
                 if os.path.isfile(name):
-                    return name, False
+                    return name, True
                 continue
             info = default.lookup_icon(name, self.icon_pixels, Gtk.IconLookupFlags.FORCE_SIZE)
             if info:
@@ -695,7 +700,7 @@ class PlanetSwitcher:
         if self.closing_at is not None:
             progress = min(1.0, max(0.0, (now - self.closing_at) / CLOSE_SECONDS))
             eased = ease_out(progress)
-            return 1.0 + (CLOSE_SCALE - 1.0) * eased, 1.0 - eased
+            return (1.0 if self.reduce_motion else 1.0 + (CLOSE_SCALE - 1.0) * eased), 1.0 - eased
         opened = 0.0 if self.opened_at is None else now - self.opened_at
         return 1.0 + self.open_error, min(1.0, opened / OPEN_FADE_SECONDS)
 
@@ -723,11 +728,17 @@ class PlanetSwitcher:
         if changed:
             self.last_change = now
             self.idle_offset = 0.0
-        elif now - self.last_change > IDLE_DELAY_SECONDS:
+            self.describe(selected)
+        elif now - self.last_change > IDLE_DELAY_SECONDS and not self.reduce_motion:
             self.idle_offset += IDLE_DEGREES_PER_SECOND * elapsed
         target = self.app_positions[selected][0] + self.idle_offset
         error = wrap_degrees(self.yaw - target)
-        if abs(error) > 0.01 or abs(self.yaw_velocity) > 0.01:
+        if self.reduce_motion and abs(error) > 0.01:
+            self.yaw_travel += wrap_degrees(target - self.yaw)
+            self.yaw = wrap_degrees(target)
+            self.yaw_velocity = 0.0
+            changed = True
+        elif abs(error) > 0.01 or abs(self.yaw_velocity) > 0.01:
             new_error, self.yaw_velocity = spring(error, self.yaw_velocity, YAW_FREQUENCY, elapsed)
             if new_error * error < 0 and abs(new_error) > MAX_OVERSHOOT_DEGREES:
                 new_error = math.copysign(MAX_OVERSHOOT_DEGREES, new_error)
@@ -735,7 +746,8 @@ class PlanetSwitcher:
             new_yaw = wrap_degrees(target + new_error)
             self.yaw_travel += wrap_degrees(new_yaw - self.yaw)
             self.yaw = new_yaw
-        self.cloud_drift += CLOUD_DRIFT_DEGREES_PER_SECOND * elapsed
+        if not self.reduce_motion:
+            self.cloud_drift += CLOUD_DRIFT_DEGREES_PER_SECOND * elapsed
         if self.layout and self.drawn_yaw is not None:
             pixels_per_degree = math.radians(1) * self.layout["radius"] * self.layout["scale"]
             moved = abs(wrap_degrees(self.yaw - self.drawn_yaw))
@@ -744,7 +756,11 @@ class PlanetSwitcher:
             changed = changed or moved * pixels_per_degree >= REDRAW_PIXELS
         for index in range(self.count):
             error = self.scales[index] - (1.0 if index == selected else 0.0)
-            if abs(error) > 0.002 or abs(self.scale_velocities[index]) > 0.002:
+            if self.reduce_motion and abs(error) > 0.002:
+                self.scales[index] = 1.0 if index == selected else 0.0
+                self.scale_velocities[index] = 0.0
+                changed = True
+            elif abs(error) > 0.002 or abs(self.scale_velocities[index]) > 0.002:
                 error, self.scale_velocities[index] = spring(error, self.scale_velocities[index], SCALE_FREQUENCY, elapsed)
                 self.scales[index] = (1.0 if index == selected else 0.0) + error
                 changed = True
@@ -764,6 +780,13 @@ class PlanetSwitcher:
             self.area.queue_draw_area(*self.layout["dirty"])
         self.last_selected = selected
         return True
+
+    def describe(self, selected):
+        window = self.windows[selected]
+        app_name = pretty_app_name(window.get("class"))
+        title = window.get("title") or ""
+        detail = f", {title}" if title.strip() and title.strip().lower() != app_name.lower() else ""
+        self.area.get_accessible().set_name(f"Window switcher. {app_name}{detail}. {selected + 1} of {self.count}")
 
     def on_key(self, _widget, event):
         if self.closing_at is not None:
@@ -951,7 +974,7 @@ class PlanetSwitcher:
 
     def set_label_font(self, cr, size, bold):
         cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(size)
+        cr.set_font_size(size * self.text_scale)
         cr.set_font_options(self.font_options)
 
     def label_surface(self, cr, text, size, bold, max_width, scale):
@@ -1022,7 +1045,7 @@ class PlanetSwitcher:
         label_top = cy + radius + 52
         self.draw_text(cr, app_name, cx, label_top, 22, fade, scale, True, width * 0.4)
         if title.strip().lower() != app_name.lower():
-            self.draw_text(cr, title, cx, label_top + 24, 13, 0.8 * fade, scale, False, width * 0.4)
+            self.draw_text(cr, title, cx, label_top + 24 * self.text_scale, 13, 0.8 * fade, scale, False, width * 0.4)
         return False
 
     def release(self):

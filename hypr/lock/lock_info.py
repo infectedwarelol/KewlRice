@@ -21,14 +21,17 @@ WEATHER_LOCK = CACHE_DIR / "weather.lock"
 WEATHER_MAX_AGE = 1800
 FALLBACK_COLORS = {"text": "#2e1a47", "muted": "#6b5a85", "accent": "#9b59ff", "accent_light": "#d090ff"}
 WEATHER_ICONS = (
-    ({113}, ""),
-    ({116}, ""),
-    ({119, 122}, ""),
-    ({143, 248, 260}, ""),
-    ({200, 386, 389, 392, 395}, ""),
-    ({179, 182, 185, 227, 230, 281, 284, 311, 314, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377}, ""),
+    ({113}, "", "sun"),
+    ({116}, "", "cloud"),
+    ({119, 122}, "", "cloud"),
+    ({143, 248, 260}, "", "cloud"),
+    ({200, 386, 389, 392, 395}, "", "bolt"),
+    ({179, 182, 185, 227, 230, 281, 284, 311, 314, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377}, "", "cloud"),
 )
 RAIN_ICON = ""
+RAIN_ICON_NAME = "cloud"
+HYPRLOCK_ICON_DIR = HOME / ".config" / "hypr" / "icons" / "themed" / "hyprlock"
+FORECAST_ICON_SIZE = 32
 TIPS = (
     "Tip: Super + Q opens a terminal",
     "Tip: Super + R opens the app launcher",
@@ -111,10 +114,29 @@ def weather_data():
 
 def weather_icon(code):
     code = int(code or 0)
-    for codes, icon in WEATHER_ICONS:
+    for codes, icon, _ in WEATHER_ICONS:
         if code in codes:
             return icon
     return RAIN_ICON
+
+
+def weather_icon_name(code):
+    code = int(code or 0)
+    for codes, _, name in WEATHER_ICONS:
+        if code in codes:
+            return name
+    return RAIN_ICON_NAME
+
+
+def forecast_code(day):
+    return day["hourly"][len(day["hourly"]) // 2]["weatherCode"] if day.get("hourly") else 113
+
+
+def forecast_icon_path(index):
+    data = cached_weather()
+    days = data.get("weather", []) if data else []
+    code = forecast_code(days[index]) if index < len(days) else 116
+    return str(HYPRLOCK_ICON_DIR / f"{weather_icon_name(code)}-{FORECAST_ICON_SIZE}.png")
 
 
 def weather_now(palette):
@@ -138,10 +160,9 @@ def forecast(palette, index):
         return ""
     day = data["weather"][index]
     name = datetime.date.fromisoformat(day["date"]).strftime("%a")
-    code = day["hourly"][len(day["hourly"]) // 2]["weatherCode"] if day.get("hourly") else 113
     return (
         span(name, palette["muted"], 10) + "\n"
-        + span(weather_icon(code), palette["accent"], 26, family="JetBrainsMono Nerd Font") + "\n"
+        + span(" ", palette["accent"], 26, family="JetBrainsMono Nerd Font") + "\n"
         + span(f"{day['maxtempC']}° / {day['mintempC']}°", palette["text"], 11, bold=True)
     )
 
@@ -223,16 +244,16 @@ def memory_usage():
 
 def stat(palette, name):
     if name == "cpu":
-        icon, value, label = "\U000f0ee0", f"{cpu_usage()}%", "CPU"
+        value, label = f"{cpu_usage()}%", "CPU"
     elif name == "temp":
         temperature = cpu_temperature()
-        icon, value, label = "\U000f050f", "—" if temperature is None else f"{temperature}°C", "Temperature"
+        value, label = "—" if temperature is None else f"{temperature}°C", "Temperature"
     elif name == "memory":
-        icon, value, label = "\U000f035b", f"{memory_usage()}%", "Memory"
+        value, label = f"{memory_usage()}%", "Memory"
     else:
-        icon, value, label = "\U000f0954", uptime_text(), "Uptime"
+        value, label = uptime_text(), "Uptime"
     return (
-        span(icon, palette["accent"], 30, family="JetBrainsMono Nerd Font") + "\n"
+        span(" ", palette["accent"], 30, family="JetBrainsMono Nerd Font") + "\n"
         + span(value, palette["text"], 22, bold=True) + "\n"
         + span(label, palette["muted"], 10)
     )
@@ -269,6 +290,8 @@ def main(arguments):
         output = weather_now(palette)
     elif command == "forecast":
         output = forecast(palette, int(arguments[1]) if len(arguments) > 1 else 0)
+    elif command == "forecast-icon":
+        output = forecast_icon_path(int(arguments[1]) if len(arguments) > 1 else 0)
     elif command == "system":
         output = system_info(palette)
     elif command == "calendar":

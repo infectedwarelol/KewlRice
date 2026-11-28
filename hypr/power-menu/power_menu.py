@@ -12,7 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+from gi.repository import Gdk, GLib, Gtk, GtkLayerShell, Pango
 
 
 try:
@@ -24,6 +24,9 @@ except (ValueError, ImportError):
 
 import cairo
 
+sys.path.insert(0, str(Path.home() / ".config" / "hypr" / "icons"))
+from heroicons import icon_pixbuf
+
 HOME = Path.home()
 THEME_SWITCH_DIR = Path(__file__).resolve().parent.parent / "theme-switch"
 SOUNDS_DIR = HOME / ".config" / "hypr" / "sounds"
@@ -31,18 +34,21 @@ LOCK_SCRIPT = HOME / ".config" / "hypr" / "lock" / "lock.sh"
 PID_FILE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "kewl-power-menu.pid"
 LOGOUT_COMMAND = "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
 FALLBACK_COLORS = {"background": "#2c0809", "foreground": "#f3e6e4", "surface": "#460f11", "primary": "#800020", "accent": "#c06a73", "urgent": "#ffc857"}
-ICON_THEMES = ("WhiteSur-dark", "WhiteSur")
 ICON_PIXELS = 128
+ICON_SCALE = 0.32
 TILE_SIZE = 150
 TILE_GAP = 34
 FOCUS_GROWTH = 0.12
 EASE_RATE = 16.0
 FONT = "Noto Sans"
+BASE_FONT_POINTS = 10
+SCRIM_ALPHA = 0.75
+HINT_ALPHA = 0.8
 ACTIONS = (
-    {"key": "lock", "label": "Lock", "icons": ("system-lock-screen", "changes-prevent"), "confirm": False},
-    {"key": "logout", "label": "Log out", "icons": ("system-log-out", "application-exit"), "confirm": True},
-    {"key": "reboot", "label": "Restart", "icons": ("system-reboot", "view-refresh"), "confirm": True},
-    {"key": "shutdown", "label": "Shut down", "icons": ("system-shutdown", "system-shutdown-symbolic"), "confirm": True},
+    {"key": "lock", "label": "Lock", "icon": "lock-closed", "confirm": False},
+    {"key": "logout", "label": "Log out", "icon": "arrow-right-start-on-rectangle", "confirm": True},
+    {"key": "reboot", "label": "Restart", "icon": "arrow-path", "confirm": True},
+    {"key": "shutdown", "label": "Shut down", "icon": "power", "confirm": True},
 )
 CONFIRM_TEXT = {"logout": "Press again to log out", "reboot": "Press again to restart", "shutdown": "Press again to shut down"}
 
@@ -113,25 +119,27 @@ class PowerMenu:
         self.opacity = 0.0
         self.last_frame_time = None
         self.hit_boxes = []
-        self.icon_themes = []
-        for theme_name in ICON_THEMES:
-            theme = Gtk.IconTheme()
-            theme.set_custom_theme(theme_name)
-            self.icon_themes.append(theme)
-        self.icons = [self.load_icon(action["icons"]) for action in ACTIONS]
+        settings = Gtk.Settings.get_default()
+        self.reduce_motion = not settings.props.gtk_enable_animations
+        font_points = Pango.FontDescription.from_string(settings.props.gtk_font_name).get_size() / Pango.SCALE
+        self.text_scale = font_points / BASE_FONT_POINTS if font_points > 0 else 1.0
+        self.icons = [self.load_icon(action["icon"]) for action in ACTIONS]
         self.build_window()
+        self.describe()
 
-    def load_icon(self, names):
-        for theme in self.icon_themes:
-            for name in names:
-                try:
-                    pixbuf = theme.load_icon(name, ICON_PIXELS, Gtk.IconLookupFlags.FORCE_SIZE)
-                except GLib.Error:
-                    continue
-                if pixbuf:
-                    surface = Gdk.cairo_surface_create_from_pixbuf(pixbuf, 1, None)
-                    return surface
-        return None
+    def describe(self):
+        if self.armed is not None:
+            text = CONFIRM_TEXT[ACTIONS[self.armed]["key"]]
+        else:
+            text = f"{ACTIONS[self.selected]['label']} selected. Arrows to choose, Enter to confirm, Escape to close"
+        self.area.get_accessible().set_name(f"Power menu. {text}")
+
+    def load_icon(self, name):
+        foreground = "#{:02x}{:02x}{:02x}".format(*(round(channel * 255) for channel in self.colors["foreground"]))
+        pixbuf = icon_pixbuf(name, ICON_PIXELS, foreground)
+        if pixbuf is None:
+            return None
+        return Gdk.cairo_surface_create_from_pixbuf(pixbuf, 1, None)
 
     def build_window(self):
         self.window = Gtk.Window()
@@ -159,12 +167,14 @@ class PowerMenu:
         if index != self.selected:
             self.selected = index
             self.armed = None
+            self.describe()
 
     def activate(self, index):
         action = ACTIONS[index]
         if action["confirm"] and self.armed != index:
             self.selected = index
             self.armed = index
+            self.describe()
             return
         self.choice = action["key"]
         Gtk.main_quit()
@@ -211,7 +221,7 @@ class PowerMenu:
         now = frame_clock.get_frame_time() / 1_000_000
         elapsed = 0.0 if self.last_frame_time is None else min(0.1, max(0.0, now - self.last_frame_time))
         self.last_frame_time = now
-        blend = 1 - math.exp(-EASE_RATE * elapsed)
+        blend = 1.0 if self.reduce_motion else 1 - math.exp(-EASE_RATE * elapsed)
         moving = False
         for index in range(len(ACTIONS)):
             target = 1.0 if index == self.selected else 0.0
@@ -228,7 +238,7 @@ class PowerMenu:
     def draw_text(self, cr, text, cx, y, size, color, alpha, bold=False):
         cr.new_path()
         cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(size)
+        cr.set_font_size(size * self.text_scale)
         extents = cr.text_extents(text)
         cr.move_to(cx - extents.width / 2 - extents.x_bearing, y)
         cr.set_source_rgba(*color, alpha)
@@ -239,7 +249,7 @@ class PowerMenu:
         width, height = widget.get_allocated_width(), widget.get_allocated_height()
         colors = self.colors
         cr.set_operator(cairo.OPERATOR_SOURCE)
-        cr.set_source_rgba(*colors["background"], 0.55 * self.opacity)
+        cr.set_source_rgba(*colors["background"], SCRIM_ALPHA * self.opacity)
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
         cr.push_group()
@@ -263,10 +273,10 @@ class PowerMenu:
             cr.stroke()
             icon = self.icons[index]
             if icon is not None:
-                icon_size = size * 0.48
+                icon_size = size * ICON_SCALE
                 scale = icon_size / ICON_PIXELS
                 cr.save()
-                cr.translate(cx - icon_size / 2, top + size * 0.18)
+                cr.translate(cx - icon_size / 2, top + size * 0.42 - icon_size / 2)
                 cr.scale(scale, scale)
                 cr.set_source_surface(icon, 0, 0)
                 cr.get_source().set_filter(cairo.FILTER_GOOD)
@@ -275,10 +285,10 @@ class PowerMenu:
             self.draw_text(cr, action["label"], cx, top + size * 0.86, 15 + 2 * focus, colors["foreground"], 0.75 + 0.25 * focus, focus > 0.5)
             self.hit_boxes.append((index, (left, top, size)))
         if self.armed is not None:
-            pulse = 0.65 + 0.35 * math.sin(time.monotonic() * 5)
+            pulse = 1.0 if self.reduce_motion else 0.65 + 0.35 * math.sin(time.monotonic() * 5)
             self.draw_text(cr, CONFIRM_TEXT[ACTIONS[self.armed]["key"]], width / 2, cy + TILE_SIZE * 0.95, 16, colors["urgent"], pulse, True)
         else:
-            self.draw_text(cr, "Arrows to choose  ·  Enter to confirm  ·  Esc to close", width / 2, cy + TILE_SIZE * 0.95, 13, colors["foreground"], 0.55)
+            self.draw_text(cr, "Arrows to choose  ·  Enter to confirm  ·  Esc to close", width / 2, cy + TILE_SIZE * 0.95, 13, colors["foreground"], HINT_ALPHA)
         cr.pop_group_to_source()
         cr.paint_with_alpha(self.opacity)
         return False

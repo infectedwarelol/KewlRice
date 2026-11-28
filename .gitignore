@@ -1,3 +1,7 @@
 __pycache__/
 /wallpaper_black_white.png
 /rust/target/
+__pycache__/
+*.pyc
+hypr/window-grab/*.so
+hypr/rice-settings/settings.json

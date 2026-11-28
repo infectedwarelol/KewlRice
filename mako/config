@@ -1,6 +1,9 @@
 default-timeout=5000
 include=~/.config/mako/colors
 
+# >>> rice-settings >>>
+# rice-settings-state {}
+# <<< rice-settings <<<
 [mode=do-not-disturb]
 invisible=1
 

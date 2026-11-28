@@ -10,7 +10,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell, Pango
 
 
 try:
@@ -31,6 +31,12 @@ SCROLL_RATE = 12.0
 FOCUS_GROWTH = 0.16
 CARD_MARGIN = 40
 FONT = "Noto Sans"
+BASE_FONT_POINTS = 10
+
+
+def readable_on(background, palette):
+    from theme_switch import contrast_ratio
+    return max((palette["foreground"], palette["background"]), key=lambda color: contrast_ratio(color, background))
 
 
 def hex_to_rgb(color):
@@ -129,7 +135,18 @@ class ThemePicker:
         self.last_frame_time = None
         self.drawn_position = None
         self.drawn_selected = None
+        settings = Gtk.Settings.get_default()
+        self.reduce_motion = not settings.props.gtk_enable_animations
+        font_points = Pango.FontDescription.from_string(settings.props.gtk_font_name).get_size() / Pango.SCALE
+        self.text_scale = font_points / BASE_FONT_POINTS if font_points > 0 else 1.0
         self.build_window()
+        self.describe()
+
+    def describe(self):
+        entry = self.entries[self.selected]
+        label = entry["name"].replace("-", " ").replace("_", " ").title()
+        active = ", active" if entry["name"] == self.current else ""
+        self.area.get_accessible().set_name(f"Theme picker. {label}{active}. Arrows to choose, Enter to apply, Escape to close")
 
     def build_window(self):
         self.window = Gtk.Window()
@@ -155,6 +172,7 @@ class ThemePicker:
 
     def move(self, step):
         self.selected = (self.selected + step) % len(self.entries)
+        self.describe()
 
     def finish(self, choice):
         if self.finished:
@@ -173,7 +191,7 @@ class ThemePicker:
         elapsed = 0.0 if self.last_frame_time is None else min(0.1, max(0.0, now - self.last_frame_time))
         self.last_frame_time = now
         difference = self.selected - self.position
-        if abs(difference) > 0.0005:
+        if abs(difference) > 0.0005 and not self.reduce_motion:
             self.position += difference * (1 - math.exp(-SCROLL_RATE * elapsed))
         else:
             self.position = float(self.selected)
@@ -206,6 +224,7 @@ class ThemePicker:
                     self.finish(self.entries[index]["name"])
                 else:
                     self.selected = index
+                    self.describe()
                 return True
         self.finish(None)
         return True
@@ -301,7 +320,7 @@ class ThemePicker:
 
     def draw_text(self, cr, text, x, y, size, color, alpha=1.0, bold=False, center=False):
         cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(size)
+        cr.set_font_size(size * self.text_scale)
         extents = cr.text_extents(text)
         cr.move_to(x - (extents.width / 2 + extents.x_bearing if center else 0), y)
         cr.set_source_rgba(*color, alpha)
@@ -314,10 +333,10 @@ class ThemePicker:
         label = entry["name"].replace("-", " ").replace("_", " ").title()
         badge = "Active" if entry["name"] == self.current else ""
         cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(15)
+        cr.set_font_size(15 * self.text_scale)
         label_width = cr.text_extents(label).x_advance
-        cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(11)
+        cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_font_size(11 * self.text_scale)
         badge_width = cr.text_extents(badge).x_advance + 16 if badge else 0
         dot, gap, padding = 16, 8, 14
         width = padding * 2 + label_width + 14 + len(DOT_KEYS) * (dot + gap) - gap + (badge_width + 10 if badge else 0)
@@ -345,7 +364,7 @@ class ThemePicker:
             rounded_rectangle(cr, x, y + 9, badge_width, 20, 10)
             cr.set_source_rgb(*hex_to_rgb(palette["accent"]))
             cr.fill()
-            self.draw_text(cr, badge, x + 8, y + 23, 11, foreground)
+            self.draw_text(cr, badge, x + 8, y + 23, 11, hex_to_rgb(readable_on(palette["accent"], palette)), 1.0, True)
 
     def compute_layout(self, width, height):
         card_height = height * 0.42

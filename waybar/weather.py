@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path.home() / ".config" / "hypr" / "lock"))
-from lock_info import weather_data, weather_icon
+from lock_info import weather_data, weather_icon_name
 
 
 def main():
@@ -15,9 +15,9 @@ def main():
     current = data["current_condition"][0]
     tooltip = f"{current['weatherDesc'][0]['value']}, feels like {current['FeelsLikeC']}°  ·  Humidity {current['humidity']}%"
     if "icon" in sys.argv[1:]:
-        text = weather_icon(current.get("weatherCode"))
-    else:
-        text = f"<span weight='bold' size='11pt'>{current['temp_C']}°C</span>\n<span size='7.5pt' fgalpha='60%'>feels {current['FeelsLikeC']}°</span>"
+        print(json.dumps({"text": " ", "class": weather_icon_name(current.get("weatherCode")), "tooltip": tooltip}))
+        return
+    text = f"{current['temp_C']}°"
     print(json.dumps({"text": text, "tooltip": tooltip}))
 
 

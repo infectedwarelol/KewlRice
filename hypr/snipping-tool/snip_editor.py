@@ -3,6 +3,8 @@ import json
 import math
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 import cairo
 import gi
@@ -15,14 +17,18 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 from clipboard import copy_image
 
+sys.path.insert(0, str(Path.home() / ".config" / "hypr" / "icons"))
+from heroicons import set_themed_icon, themed_image
+
 PEN_COLORS = ["#000000", "#ffffff", "#e81123", "#ffb900", "#16c60c", "#0078d7", "#e3008c", "#886ce4"]
 HIGHLIGHTER_COLORS = ["#fff100", "#16c60c", "#00b7c3", "#e3008c", "#ff8c00", "#886ce4"]
 INK_TOOLS = {
-    "pen": {"label": "Ballpoint pen", "icon": "draw-brush", "color": "#e81123", "size": 4, "alpha": 1.0, "colors": PEN_COLORS},
-    "pencil": {"label": "Pencil", "icon": "draw-freehand", "color": "#000000", "size": 2, "alpha": 0.75, "colors": PEN_COLORS},
-    "highlighter": {"label": "Highlighter", "icon": "draw-highlight", "color": "#fff100", "size": 18, "alpha": 0.4, "colors": HIGHLIGHTER_COLORS},
+    "pen": {"label": "Ballpoint pen", "icon": "pencil", "color": "#e81123", "size": 4, "alpha": 1.0, "colors": PEN_COLORS},
+    "pencil": {"label": "Pencil", "icon": "pencil-square", "color": "#000000", "size": 2, "alpha": 0.75, "colors": PEN_COLORS},
+    "highlighter": {"label": "Highlighter", "icon": "paint-brush", "color": "#fff100", "size": 18, "alpha": 0.4, "colors": HIGHLIGHTER_COLORS},
 }
 ERASER_RADIUS = 10
+BUTTON_ICON_SIZE = 16
 BLUR_STRENGTH = 14
 
 
@@ -94,7 +100,8 @@ def compose(image, items):
 
 def icon_button(icon, tooltip, toggle=False):
     button = Gtk.ToggleButton() if toggle else Gtk.Button()
-    button.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR))
+    button.set_image(themed_image(icon, BUTTON_ICON_SIZE))
+    button.set_always_show_image(True)
     button.set_tooltip_text(tooltip)
     return button
 
@@ -182,8 +189,7 @@ class SnipEditor(Gtk.Window):
 
     def on_window_state(self, _widget, event):
         self.is_fullscreen = bool(event.new_window_state & Gdk.WindowState.FULLSCREEN)
-        icon = "view-restore" if self.is_fullscreen else "view-fullscreen"
-        self.fullscreen_button.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR))
+        set_themed_icon(self.fullscreen_button.get_image(), "arrows-pointing-in" if self.is_fullscreen else "arrows-pointing-out")
         self.fullscreen_button.set_tooltip_text("Exit full screen" if self.is_fullscreen else "Full screen")
         return False
 
@@ -203,9 +209,9 @@ class SnipEditor(Gtk.Window):
 
         new_menu = Gtk.MenuButton()
         new_box = Gtk.Box(spacing=6)
-        new_box.pack_start(Gtk.Image.new_from_icon_name("document-new", Gtk.IconSize.LARGE_TOOLBAR), False, False, 0)
+        new_box.pack_start(themed_image("plus", BUTTON_ICON_SIZE), False, False, 0)
         new_box.pack_start(Gtk.Label(label="New"), False, False, 0)
-        new_box.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON), False, False, 0)
+        new_box.pack_start(themed_image("chevron-down", BUTTON_ICON_SIZE), False, False, 0)
         new_menu.add(new_box)
         popover = Gtk.Popover()
         options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -236,49 +242,49 @@ class SnipEditor(Gtk.Window):
             button.connect("button-press-event", self.on_tool_pressed, name)
             self.tool_buttons[name] = button
             center.pack_start(button, False, False, 0)
-        eraser = icon_button("draw-eraser", "Eraser", toggle=True)
+        eraser = icon_button("backspace", "Eraser", toggle=True)
         eraser.connect("toggled", self.on_tool_toggled, "eraser")
         self.tool_buttons["eraser"] = eraser
         center.pack_start(eraser, False, False, 0)
-        blur = icon_button("blurimage", "Blur", toggle=True)
+        blur = icon_button("eye-slash", "Blur", toggle=True)
         blur.connect("toggled", self.on_tool_toggled, "blur")
         self.tool_buttons["blur"] = blur
         center.pack_start(blur, False, False, 0)
         center.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
-        self.crop_button = icon_button("transform-crop", "Image crop", toggle=True)
+        self.crop_button = icon_button("scissors", "Image crop", toggle=True)
         self.crop_button.connect("toggled", self.on_crop_toggled)
         center.pack_start(self.crop_button, False, False, 0)
-        self.crop_apply = icon_button("dialog-ok-apply", "Apply crop (Enter)")
+        self.crop_apply = icon_button("check", "Apply crop (Enter)")
         self.crop_apply.connect("clicked", lambda _: self.apply_crop())
         center.pack_start(self.crop_apply, False, False, 0)
-        self.crop_cancel = icon_button("dialog-cancel", "Cancel crop (Esc)")
+        self.crop_cancel = icon_button("x-mark", "Cancel crop (Esc)")
         self.crop_cancel.connect("clicked", lambda _: self.crop_button.set_active(False))
         center.pack_start(self.crop_cancel, False, False, 0)
         center.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
-        self.undo_button = icon_button("edit-undo", "Undo (Ctrl+Z)")
+        self.undo_button = icon_button("arrow-uturn-left", "Undo (Ctrl+Z)")
         self.undo_button.connect("clicked", lambda _: self.undo())
         center.pack_start(self.undo_button, False, False, 0)
-        self.redo_button = icon_button("edit-redo", "Redo (Ctrl+Y)")
+        self.redo_button = icon_button("arrow-uturn-right", "Redo (Ctrl+Y)")
         self.redo_button.connect("clicked", lambda _: self.redo())
         center.pack_start(self.redo_button, False, False, 0)
         bar.set_center_widget(center)
 
-        close = icon_button("window-close", "Close")
+        close = icon_button("x-mark", "Close")
         close.get_style_context().add_class("window-close-button")
         close.connect("clicked", lambda _: self.close())
         bar.pack_end(close, False, False, 0)
-        self.fullscreen_button = icon_button("view-fullscreen", "Full screen")
+        self.fullscreen_button = icon_button("arrows-pointing-out", "Full screen")
         self.fullscreen_button.connect("clicked", lambda _: self.toggle_fullscreen())
         bar.pack_end(self.fullscreen_button, False, False, 0)
-        minimize = icon_button("window-minimize", "Minimize (bring it back with Super + Shift + N or Alt + Tab)")
+        minimize = icon_button("minus", "Minimize (bring it back with Super + Shift + N or Alt + Tab)")
         minimize.connect("clicked", lambda _: self.minimize())
         bar.pack_end(minimize, False, False, 0)
         bar.pack_end(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
 
-        self.save_button = icon_button("document-save-as", "Save as (Ctrl+S)")
+        self.save_button = icon_button("arrow-down-tray", "Save as (Ctrl+S)")
         self.save_button.connect("clicked", lambda _: self.save_as())
         bar.pack_end(self.save_button, False, False, 0)
-        self.copy_button = icon_button("edit-copy", "Copy (Ctrl+C)")
+        self.copy_button = icon_button("document-duplicate", "Copy (Ctrl+C)")
         self.copy_button.connect("clicked", lambda _: self.copy())
         bar.pack_end(self.copy_button, False, False, 0)
 

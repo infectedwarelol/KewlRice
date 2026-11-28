@@ -26,13 +26,13 @@ def capture_monitor(monitor):
 
 
 def visible_windows(monitor):
-    shown = {monitor["activeWorkspace"]["id"]}
+    shown = {monitor["activeWorkspace"].get("name")}
     special = monitor.get("specialWorkspace") or {}
-    if special.get("id"):
-        shown.add(special["id"])
+    if special.get("name"):
+        shown.add(special["name"])
     windows = [
         c for c in hyprctl_json("clients") or []
-        if c.get("mapped", True) and not c.get("hidden") and c["workspace"]["id"] in shown
+        if c.get("mapped", True) and not c.get("hidden") and c.get("workspace", {}).get("name") in shown
     ]
     windows.sort(key=lambda c: (not c["floating"], c["focusHistoryID"]))
     return [

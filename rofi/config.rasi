@@ -1,6 +1,7 @@
 configuration {
     modi:            "window";
     show-icons:      true;
+    icon-theme:      "WhiteSur-dark";
     window-format:   "{c}   {t}";
     kb-row-down:     "Alt+Tab,Down";
     kb-row-up:       "Alt+ISO_Left_Tab,Up";
@@ -13,7 +14,6 @@ configuration {
 @import "colors.rasi"
 
 * {
-    sel:                         rgba(255, 255, 255, 0.18);
     font:                        "Noto Sans 10";
     background-color:            transparent;
     text-color:                  @fg;
@@ -30,19 +30,19 @@ configuration {
     alternate-normal-background: transparent;
     alternate-normal-foreground: @fg;
     selected-normal-background:  @sel;
-    selected-normal-foreground:  #ffffff;
+    selected-normal-foreground:  @fg;
     active-background:           transparent;
     active-foreground:           @active;
     alternate-active-background: transparent;
     alternate-active-foreground: @active;
     selected-active-background:  @sel;
-    selected-active-foreground:  #ffffff;
+    selected-active-foreground:  @fg;
     urgent-background:           transparent;
     urgent-foreground:           @urgent;
     alternate-urgent-background: transparent;
     alternate-urgent-foreground: @urgent;
     selected-urgent-background:  @sel;
-    selected-urgent-foreground:  #ffffff;
+    selected-urgent-foreground:  @fg;
 }
 
 window {
@@ -65,7 +65,7 @@ inputbar {
     margin:           6px 6px 0 6px;
     padding:          6px 8px;
     border-radius:    6px;
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: @tint;
 }
 
 entry {
@@ -81,18 +81,18 @@ listview {
 }
 
 element {
-    padding:       4px;
+    padding:       6px;
     border-radius: 6px;
-    spacing:       8px;
+    spacing:       12px;
 }
 
 element selected.normal, element selected.active, element selected.urgent {
     background-color: @sel;
-    text-color:       #ffffff;
+    text-color:       @fg;
 }
 
 element-icon {
-    size: 16px;
+    size: 32px;
 }
 
 element-text {
@@ -100,3 +100,6 @@ element-text {
     text-color:     inherit;
     vertical-align: 0.5;
 }
+/* >>> rice-settings >>> */
+/* rice-settings-state {} */
+/* <<< rice-settings <<< */

@@ -1,8 +1,10 @@
 * {
-    bg:             rgba({{background.rgb}}, 0.7);
+    bg:             rgba({{background.rgb}}, 0.9);
     fg:             {{foreground}};
-    fg-dim:         rgba({{foreground.rgb}}, 0.7);
-    fg-placeholder: rgba({{foreground.rgb}}, 0.55);
+    fg-dim:         rgba({{foreground.rgb}}, 0.8);
+    fg-placeholder: rgba({{foreground.rgb}}, 0.65);
+    sel:            rgba({{foreground.rgb}}, 0.18);
+    tint:           rgba({{foreground.rgb}}, 0.08);
     active:         {{launcher_active|accent}};
     urgent:         {{urgent}};
 }

@@ -1,6 +1,6 @@
 window {
-    background-color: rgba(--wofi-rgb-color0, 0.7);
-    border: 1px solid rgba(--wofi-rgb-color1, 0.15);
+    background-color: alpha(--wofi-color0, 0.88);
+    border: 1px solid alpha(--wofi-color1, 0.15);
     border-radius: 10px;
 }
 

@@ -21,6 +21,7 @@ THEMES_DIR = KEWLRICE_DIR / "themes"
 TEMPLATES_DIR = KEWLRICE_DIR / "templates"
 DEFAULT_SOUNDS_DIR = KEWLRICE_DIR / "sounds"
 SOUNDS_DIR = CONFIG_DIR / "hypr" / "sounds"
+ICONS_DIR = CONFIG_DIR / "hypr" / "icons"
 LOGIN_SCREEN_DIR = Path("/var/lib/kewlrice-sddm")
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local" / "state") / "kewlrice"
 STATE_FILE = STATE_DIR / "current-theme"
@@ -212,15 +213,27 @@ def gtk_css_with_import(path):
 
 def write_theme(name, palette, wallpaper=None):
     derived = {"prompt": mix_hex(palette["accent"], "#000000", PROMPT_DARKEN)}
-    outputs = render_templates({**palette, **derived, **login_colors(palette, wallpaper)}, str(wallpaper) if wallpaper else "")
+    full_palette = {**palette, **derived, **login_colors(palette, wallpaper)}
+    outputs = render_templates(full_palette, str(wallpaper) if wallpaper else "")
     for css_file in GTK_CSS_FILES:
         if css_file.parent.is_dir():
             outputs.setdefault(css_file, gtk_css_with_import(css_file))
     backup_once(list(outputs))
     changed = [path for path, content in outputs.items() if write_if_changed(path, content)]
+    changed += themed_icons(full_palette)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     write_if_changed(STATE_FILE, name + "\n")
     return changed
+
+
+def themed_icons(palette):
+    sys.path.insert(0, str(ICONS_DIR))
+    try:
+        from build_icons import build_icons
+        return build_icons(palette)
+    except (ImportError, OSError, KeyError, subprocess.SubprocessError) as error:
+        warn(f"themed icons were not rebuilt: {error}")
+        return []
 
 
 def mix_hex(first, second, amount):

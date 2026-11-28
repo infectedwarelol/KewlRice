@@ -10,10 +10,10 @@ if ! flock -n 9; then
     [[ "$started_at" =~ ^[0-9]+$ ]] || started_at=0
     elapsed_ms=$(( ($(date +%s%N) - started_at) / 1000000 ))
     if [ "$elapsed_ms" -gt "$double_press_window_ms" ]; then
-        pkill -x wofi
+        pkill -x rofi
     fi
     exit 0
 fi
 
 date +%s%N > "$started_file"
-wofi --show drun --color "$HOME/.config/wofi/colors" 9>&-
+rofi -show drun 9>&-
