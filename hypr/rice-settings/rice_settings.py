@@ -84,7 +84,7 @@ STATE_PATTERN = re.compile(r"rice-settings-state (.*?)(?: \*/)?$", re.MULTILINE)
 SESSION_BEGIN = "# rice-settings-session-begin"
 SESSION_END = "# rice-settings-session-end"
 SESSION_CARD_ANCHOR = "shape {\n    monitor =\n    size = 484, 299\n"
-GREETING_ANCHOR = "label {\n    monitor =\n    text = cmd[update:60000] $HOME/.config/hypr/lock/lock_info.py greeting\n"
+GREETING_ANCHOR = "label {\n    monitor =\n    text = cmd[update:60000] $HOME/.config/hypr/lock/lock-info greeting\n"
 INPUT_FIELD_ANCHOR = "\ninput-field {\n"
 SCREEN_POWER_FUNCTIONS = (
     "function RiceSettingsScreenOff() hl.dispatch(hl.dsp.dpms({ action = \"off\" })) end\n"
@@ -495,7 +495,7 @@ def lock_block_body(values, session_text, display_name):
     style = values["clock_style"]
     greeting_position = {"big": "0, 308", "stacked": "0, 372", "minimal": "0, 210"}[style]
     if values["greeting"]:
-        body += text_label("cmd[update:60000] $HOME/.config/hypr/lock/lock_info.py greeting", 18, "Noto Sans", greeting_position)
+        body += text_label("cmd[update:60000] $HOME/.config/hypr/lock/lock-info greeting", 18, "Noto Sans", greeting_position)
     if style == "big":
         body += text_label(clock_text(hour_format, values["accent_clock"]), 84, family, "0, 210")
         date_position, date_size, date_valign = "0, 112", 20, "center"

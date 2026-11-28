@@ -1,0 +1,8 @@
+[package]
+name = "lock-info"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -32,13 +32,15 @@ cp wallpapers/* ~/.config/hypr/wallpapers/
 cargo build --release --manifest-path rust/Cargo.toml
 install -m 755 rust/target/release/kewl-hypr ~/.config/hypr/window-switcher/kewl-hypr
 install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-request
+install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
+install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
 chmod +x ~/.config/hypr/snap-layouts/snap_layouts.py
 chmod +x ~/.config/hypr/snipping-tool/snipping_tool.py
 chmod +x ~/.config/fastfetch/spinning_logo.py
-chmod +x ~/.config/waybar/weather.py ~/.config/waybar/visualizer.py
+chmod +x ~/.config/waybar/visualizer.py
 chmod +x ~/.config/waybar/memory.sh ~/.config/waybar/now-playing.sh ~/.config/waybar/album-art.sh
 chmod +x ~/.config/hypr/popups/popups.py
 chmod +x ~/.config/hypr/window-frame/window_frame.py

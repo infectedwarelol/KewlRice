@@ -178,12 +178,12 @@
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
     },
     "custom/weather-icon": {
-        "exec": "~/.config/waybar/weather.py icon",
+        "exec": "~/.config/waybar/weather icon",
         "return-type": "json",
         "interval": 900
     },
     "custom/weather": {
-        "exec": "~/.config/waybar/weather.py",
+        "exec": "~/.config/waybar/weather",
         "return-type": "json",
         "justify": "center",
         "interval": 900
