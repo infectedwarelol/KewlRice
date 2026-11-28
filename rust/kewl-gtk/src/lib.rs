@@ -82,6 +82,20 @@ pub fn theme_colors(fallback: &[(&'static str, &'static str)]) -> HashMap<&'stat
     colors
 }
 
+pub fn title_case(text: &str) -> String {
+    let mut output = String::with_capacity(text.len());
+    let mut previous_is_letter = false;
+    for character in text.chars() {
+        if previous_is_letter {
+            output.extend(character.to_lowercase());
+        } else {
+            output.extend(character.to_uppercase());
+        }
+        previous_is_letter = character.is_alphabetic();
+    }
+    output
+}
+
 pub fn reduce_motion() -> bool {
     gtk::Settings::default().is_some_and(|settings| !settings.is_gtk_enable_animations())
 }

@@ -37,6 +37,7 @@ install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-req
 install -m 755 rust/target/release/popups ~/.config/hypr/popups/popups
 install -m 755 rust/target/release/control-center ~/.config/hypr/control-center/control-center
 install -m 755 rust/target/release/theme-transition ~/.config/hypr/theme-switch/theme-transition
+install -m 755 rust/target/release/theme-picker ~/.config/hypr/theme-switch/theme-picker
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch

@@ -940,10 +940,7 @@ fn run(arguments: &[String]) -> ExitCode {
             if send_to_ui_daemon("menu") {
                 return ExitCode::SUCCESS;
             }
-            let error = Command::new(python())
-                .arg(&paths.theme_switch_script)
-                .arg("--menu")
-                .exec();
+            let error = Command::new(paths.config.join("hypr/theme-switch/theme-picker")).exec();
             warn(&error.to_string());
             return ExitCode::FAILURE;
         }

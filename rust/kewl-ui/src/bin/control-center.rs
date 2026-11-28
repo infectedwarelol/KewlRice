@@ -1,7 +1,7 @@
 use atk::prelude::*;
 use gtk::prelude::*;
 use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-use kewl_gtk::{hypr_dir, icon_pixbuf, reduce_motion, runtime_dir, use_rgba_visual};
+use kewl_gtk::{hypr_dir, icon_pixbuf, reduce_motion, runtime_dir, title_case, use_rgba_visual};
 use kewl_hypr::command_stdout;
 use kewl_hypr::sha1::sha1_hex;
 use kewl_ui::popups::percent_decode;
@@ -184,20 +184,6 @@ fn read_volume(target: &str) -> Option<(i64, bool)> {
         (volume * 100.0).round_ties_even() as i64,
         output.contains("MUTED"),
     ))
-}
-
-fn title_case(text: &str) -> String {
-    let mut output = String::with_capacity(text.len());
-    let mut previous_is_letter = false;
-    for character in text.chars() {
-        if previous_is_letter {
-            output.extend(character.to_lowercase());
-        } else {
-            output.extend(character.to_uppercase());
-        }
-        previous_is_letter = character.is_alphabetic();
-    }
-    output
 }
 
 fn network_status() -> (String, String) {
