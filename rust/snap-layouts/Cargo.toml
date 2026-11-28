@@ -1,0 +1,9 @@
+[package]
+name = "snap-layouts"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+kewl-hypr = { path = "../kewl-hypr" }
+serde_json = "1"
+theme-switch = { path = "../theme-switch" }

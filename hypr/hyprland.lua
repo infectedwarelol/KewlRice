@@ -553,7 +553,7 @@ function OverviewPick()
 end
 
 hl.bind(mainMod .. " + A", OverviewToggle, { dont_inhibit = true })
-hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/snap-layouts/snap_layouts.py"))
+hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/snap-layouts/snap-layouts"))
 overviewClickBind = hl.bind("mouse:272", OverviewPick)
 overviewEscapeBind = hl.bind("Escape", function() OverviewClose(nil) end)
 overviewClickBind:set_enabled(false)

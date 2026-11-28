@@ -1,3 +1,5 @@
+pub mod desktop_icons;
+
 use serde_json::Value;
 use std::env;
 use std::io::{self, Read, Write};

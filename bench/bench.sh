@@ -9,6 +9,9 @@ rm -rf "$sandbox"
 mkdir -p "$sandbox/config/kewlrice" "$sandbox/config/hypr" "$sandbox/state"
 cp -r themes templates "$sandbox/config/kewlrice/"
 cp -r hypr/icons hypr/sounds "$sandbox/config/hypr/"
+mkdir -p "$sandbox/bin"
+printf '#!/bin/sh\ncat >/dev/null\nexit 1\n' > "$sandbox/bin/rofi"
+chmod +x "$sandbox/bin/rofi"
 theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/kewlrice/current-theme" 2>/dev/null || echo default)
 isolated="env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=$sandbox/config XDG_STATE_HOME=$sandbox/state"
 if [ "$mode" = before ]; then
@@ -16,17 +19,20 @@ if [ "$mode" = before ]; then
     weather="python3 waybar/weather.py"
     switcher="python3 hypr/window-switcher/window_switcher.py"
     themes="python3 hypr/theme-switch/theme_switch.py"
+    snap="python3 hypr/snap-layouts/snap_layouts.py"
 else
     lock="rust/target/release/lock-info"
     weather="rust/target/release/waybar-weather"
     switcher="rust/target/release/window-switcher"
     themes="rust/target/release/theme-switch"
+    snap="rust/target/release/snap-layouts"
 fi
 commands=(
     "$lock weather" "$lock forecast 0" "$lock system" "$lock calendar"
     "$lock stat memory" "$lock stat temp" "$lock greeting" "$lock tip"
     "$weather" "$weather icon" "$switcher --list"
     "$isolated $themes --list" "$isolated $themes $theme"
+    "env PATH=$sandbox/bin:$PATH XDG_CACHE_HOME=$sandbox/cache $snap"
 )
 out="bench/$mode.md"
 {

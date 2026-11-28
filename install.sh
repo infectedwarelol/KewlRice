@@ -37,10 +37,11 @@ install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-req
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch
+install -m 755 rust/target/release/snap-layouts ~/.config/hypr/snap-layouts/snap-layouts
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
-chmod +x ~/.config/hypr/snap-layouts/snap_layouts.py
+
 chmod +x ~/.config/hypr/snipping-tool/snipping_tool.py
 chmod +x ~/.config/fastfetch/spinning_logo.py
 chmod +x ~/.config/waybar/visualizer.py
