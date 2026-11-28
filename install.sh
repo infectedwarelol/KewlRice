@@ -44,6 +44,7 @@ install -m 755 rust/target/release/spinning-logo ~/.config/fastfetch/spinning-lo
 install -m 755 rust/target/release/globe-builder ~/.config/hypr/window-switcher/globe-builder
 install -m 755 rust/target/release/visualizer ~/.config/waybar/visualizer
 install -m 755 rust/target/release/spotify-tray ~/.config/hypr/spotify-tray/spotify-tray
+install -m 755 rust/target/release/power-menu ~/.config/hypr/power-menu/power-menu
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
@@ -57,7 +58,7 @@ chmod +x ~/.config/hypr/window-frame/window_frame.py
 make -C ~/.config/hypr/window-grab install || echo "window-grab plugin build failed (needs hyprland headers)"
 
 chmod +x ~/.config/hypr/launcher.sh ~/.config/hypr/terminal-key-repeat.sh
-chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh ~/.config/hypr/power-menu/power_menu.py ~/.config/hypr/control-center/control_center.py
+chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh ~/.config/hypr/control-center/control_center.py
 ~/.config/hypr/theme-switch/theme-switch default
 
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git /tmp/WhiteSur-icon-theme

@@ -1,0 +1,13 @@
+[package]
+name = "power-menu"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+atk = "0.18"
+cairo-rs = "0.18"
+gdk = "0.18"
+glib = "0.18"
+gtk = "0.18"
+gtk-layer-shell = { version = "0.8", features = ["v0_6"] }
+kewl-gtk = { path = "../kewl-gtk" }

@@ -30,7 +30,7 @@ from heroicons import icon_pixbuf
 
 HOME = Path.home()
 THEME_SWITCH_DIR = Path(__file__).resolve().parent.parent / "theme-switch"
-POWER_MENU = HOME / ".config" / "hypr" / "power-menu" / "power_menu.py"
+POWER_MENU = HOME / ".config" / "hypr" / "power-menu" / "power-menu"
 LOCK_SCRIPT = HOME / ".config" / "hypr" / "lock" / "lock.sh"
 PID_FILE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "kewl-control-center.pid"
 ART_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "kewlrice" / "album-art"
@@ -424,7 +424,7 @@ class ControlCenter:
 
     def power(self, *_):
         self.close()
-        subprocess.Popen([sys.executable, str(POWER_MENU)], start_new_session=True)
+        subprocess.Popen([str(POWER_MENU)], start_new_session=True)
 
     def refresh(self):
         if self.refreshing:

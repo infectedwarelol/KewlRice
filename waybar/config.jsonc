@@ -191,6 +191,6 @@
     "custom/power": {
         "format": " ",
         "tooltip-format": "Power menu",
-        "on-click": "~/.config/hypr/power-menu/power_menu.py"
+        "on-click": "~/.config/hypr/power-menu/power-menu"
     }
 }
