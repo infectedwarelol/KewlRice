@@ -772,16 +772,15 @@ fn window_frame_processes(paths: &Paths) -> Vec<i32> {
     process_arguments()
         .into_iter()
         .filter(|(_, arguments)| {
-            arguments.len() > 1
-                && basename(&arguments[0]).starts_with(b"python")
-                && arguments[1] == marker
+            arguments
+                .first()
+                .is_some_and(|program| program == &marker || basename(program) == b"window-frame")
+                || (arguments.len() > 1
+                    && basename(&arguments[0]).starts_with(b"python")
+                    && basename(&arguments[1]) == b"window_frame.py")
         })
         .map(|(pid, _)| pid)
         .collect()
-}
-
-fn python() -> &'static str {
-    "/usr/bin/python3"
 }
 
 fn sync_window_frame(paths: &Paths, palette: &Palette) -> Result<Vec<String>, ThemeError> {
@@ -798,8 +797,7 @@ fn sync_window_frame(paths: &Paths, palette: &Palette) -> Result<Vec<String>, Th
     if !running.is_empty() || !has_env("WAYLAND_DISPLAY") || !paths.window_frame.is_file() {
         return Ok(Vec::new());
     }
-    let spawned = Command::new(python())
-        .arg(&paths.window_frame)
+    let spawned = Command::new(&paths.window_frame)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
