@@ -1,4 +1,5 @@
 pub mod desktop_icons;
+pub mod python_random;
 
 use serde_json::Value;
 use std::env;

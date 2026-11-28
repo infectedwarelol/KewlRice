@@ -282,6 +282,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "globe-builder"
+version = "0.1.0"
+dependencies = [
+ "cairo-rs",
+ "globe-render",
+ "kewl-hypr",
+ "serde_json",
+ "theme-switch",
+]
+
+[[package]]
 name = "globe-render"
 version = "0.1.0"
 

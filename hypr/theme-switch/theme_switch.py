@@ -512,12 +512,12 @@ def sync_window_frame(palette):
 
 
 def start_globe_build(name):
-    builder = CONFIG_DIR / "hypr" / "window-switcher" / "globe_builder.py"
+    builder = CONFIG_DIR / "hypr" / "window-switcher" / "globe-builder"
     if not builder.is_file():
         return
     try:
         subprocess.Popen(
-            ["sh", "-c", 'sleep 1.5; exec "$0" "$1" "$2"', sys.executable, str(builder), name],
+            ["sh", "-c", 'sleep 1.5; exec "$0" "$1"', str(builder), name],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
         )
     except OSError:

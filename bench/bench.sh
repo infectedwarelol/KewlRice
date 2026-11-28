@@ -16,6 +16,8 @@ for entry in "hello world" "  spaced	text  with   gaps " "a longer clipboard ent
     printf '%s' "$entry" | cliphist -db-path "$sandbox/clipboard.db" store
 done
 cliphist -db-path "$sandbox/clipboard.db" store < screenshots/launcher.png
+mkdir -p "$sandbox/globe-cache/kewlrice"
+ln -s "${XDG_CACHE_HOME:-$HOME/.cache}/kewlrice/geodata" "$sandbox/globe-cache/kewlrice/geodata"
 theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/kewlrice/current-theme" 2>/dev/null || echo default)
 isolated="env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=$sandbox/config XDG_STATE_HOME=$sandbox/state"
 if [ "$mode" = before ]; then
@@ -25,6 +27,7 @@ if [ "$mode" = before ]; then
     themes="python3 hypr/theme-switch/theme_switch.py"
     snap="python3 hypr/snap-layouts/snap_layouts.py"
     clipboard="python3 hypr/clipboard/clipboard_menu.py"
+    globe="python3 hypr/window-switcher/globe_builder.py"
 else
     lock="rust/target/release/lock-info"
     weather="rust/target/release/waybar-weather"
@@ -32,6 +35,7 @@ else
     themes="rust/target/release/theme-switch"
     snap="rust/target/release/snap-layouts"
     clipboard="rust/target/release/clipboard-menu"
+    globe="rust/target/release/globe-builder"
 fi
 commands=(
     "$lock weather" "$lock forecast 0" "$lock system" "$lock calendar"
@@ -40,6 +44,7 @@ commands=(
     "$isolated $themes --list" "$isolated $themes $theme"
     "env PATH=$sandbox/bin:$PATH XDG_CACHE_HOME=$sandbox/cache $snap"
     "env PATH=$sandbox/bin:$PATH XDG_CACHE_HOME=$sandbox/cache KEWL_CLIPBOARD_DB=$sandbox/clipboard.db $clipboard"
+    "env XDG_CACHE_HOME=$sandbox/globe-cache sh -c 'rm -rf \"\$XDG_CACHE_HOME/kewlrice/globe\"; exec \"\$0\" \"\$@\"' $globe"
 )
 out="bench/$mode.md"
 {
@@ -57,7 +62,7 @@ out="bench/$mode.md"
     echo "| Command | Peak RSS (KB) |"
     echo "|:---|---:|"
     for command in "${commands[@]}"; do
-        rss=$(rust/target/release/peak-rss $command)
+        rss=$(eval "rust/target/release/peak-rss $command")
         echo "| \`$command\` | $rss |"
     done
 } > "$out"

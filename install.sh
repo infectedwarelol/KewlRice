@@ -41,6 +41,7 @@ install -m 755 rust/target/release/snap-layouts ~/.config/hypr/snap-layouts/snap
 install -m 755 rust/target/release/clipboard-menu ~/.config/hypr/clipboard/clipboard-menu
 install -m 755 rust/target/release/brave-video ~/.config/hypr/brave-video/brave-video
 install -m 755 rust/target/release/spinning-logo ~/.config/fastfetch/spinning-logo
+install -m 755 rust/target/release/globe-builder ~/.config/hypr/window-switcher/globe-builder
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py

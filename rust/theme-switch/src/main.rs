@@ -812,12 +812,12 @@ fn sync_window_frame(paths: &Paths, palette: &Palette) -> Result<Vec<String>, Th
 }
 
 fn start_globe_build(paths: &Paths, name: &str) {
-    let builder = paths.config.join("hypr/window-switcher/globe_builder.py");
+    let builder = paths.config.join("hypr/window-switcher/globe-builder");
     if !builder.is_file() {
         return;
     }
     let _ = Command::new("sh")
-        .args(["-c", "sleep 1.5; exec \"$0\" \"$1\" \"$2\"", python()])
+        .args(["-c", "sleep 1.5; exec \"$0\" \"$1\""])
         .arg(&builder)
         .arg(name)
         .stdin(Stdio::null())

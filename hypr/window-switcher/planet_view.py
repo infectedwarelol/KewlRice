@@ -168,10 +168,10 @@ def paint_alpha(cr, alpha):
 
 
 def start_globe_build(name):
-    builder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "globe_builder.py")
+    builder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "globe-builder")
     try:
         process = subprocess.Popen(
-            [sys.executable, builder, name], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            [builder, name], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, start_new_session=True,
         )
     except OSError:

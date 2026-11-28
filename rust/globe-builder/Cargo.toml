@@ -1,0 +1,11 @@
+[package]
+name = "globe-builder"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+cairo-rs = { version = "0.21", default-features = false }
+globe-render = { path = "../globe-render" }
+kewl-hypr = { path = "../kewl-hypr" }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+theme-switch = { path = "../theme-switch" }

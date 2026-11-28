@@ -55,6 +55,114 @@ pub struct BakeParams {
     seed: u32,
 }
 
+impl BakeParams {
+    pub fn new(
+        ocean_deep: [f32; 3],
+        ocean_shelf: [f32; 3],
+        land_low: [f32; 3],
+        land_high: [f32; 3],
+        lights_gain: f32,
+        seed: u32,
+    ) -> Self {
+        BakeParams {
+            ocean_deep,
+            ocean_shelf,
+            land_low,
+            land_high,
+            lights_gain,
+            seed,
+        }
+    }
+}
+
+pub fn mip_chain_texels(width: i32, height: i32) -> usize {
+    if width <= 0 || height <= 0 {
+        return 0;
+    }
+    chain_texels(width, height)
+}
+
+pub fn build_mips(chain: &mut [u32], width: i32, height: i32) -> bool {
+    if width <= 0 || height <= 0 || chain.len() < chain_texels(width, height) {
+        return false;
+    }
+    unsafe { globe_build_mips(chain.as_mut_ptr(), width, height) };
+    true
+}
+
+pub struct BakeSource<'a> {
+    pub land: &'a [u8],
+    pub land_stride: usize,
+    pub coast: &'a [u8],
+    pub coast_stride: usize,
+    pub lights: &'a [u8],
+    pub lights_stride: usize,
+    pub width: usize,
+    pub height: usize,
+}
+
+pub fn bake(
+    source: &BakeSource<'_>,
+    params: &BakeParams,
+    color_out: &mut [u32],
+    surface_out: &mut [u32],
+    width: i32,
+    height: i32,
+) -> i32 {
+    let (prefix, coast, _) = unsafe { source.coast.align_to::<u32>() };
+    let rows = source.height;
+    let fits = |data: usize, stride: usize| {
+        stride
+            .checked_mul(rows)
+            .is_some_and(|needed| data >= needed)
+    };
+    let out_texels = mip_chain_texels(width, height);
+    let as_int = |value: usize| i32::try_from(value).ok();
+    let (
+        Some(land_stride),
+        Some(coast_stride),
+        Some(lights_stride),
+        Some(source_width),
+        Some(source_height),
+    ) = (
+        as_int(source.land_stride),
+        as_int(source.coast_stride),
+        as_int(source.lights_stride),
+        as_int(source.width),
+        as_int(source.height),
+    )
+    else {
+        return -1;
+    };
+    if !prefix.is_empty()
+        || !source.coast_stride.is_multiple_of(4)
+        || !fits(source.land.len(), source.land_stride)
+        || !fits(coast.len() * 4, source.coast_stride)
+        || !fits(source.lights.len(), source.lights_stride)
+        || color_out.len() < out_texels
+        || surface_out.len() < out_texels
+    {
+        return -1;
+    }
+    unsafe {
+        globe_bake(
+            source.land.as_ptr(),
+            land_stride,
+            coast.as_ptr(),
+            coast_stride,
+            source.lights.as_ptr(),
+            lights_stride,
+            source_width,
+            source_height,
+            params,
+            color_out.as_mut_ptr(),
+            surface_out.as_mut_ptr(),
+            width,
+            height,
+        )
+    }
+}
+
 struct Binding {
     color_address: usize,
     surface_address: usize,

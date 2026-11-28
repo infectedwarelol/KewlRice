@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["globe-render", "kewl-hypr", "popup-request", "lock-info", "peak-rss", "theme-switch", "snap-layouts", "clipboard-menu", "spinning-logo"]
+members = ["globe-render", "kewl-hypr", "popup-request", "lock-info", "peak-rss", "theme-switch", "snap-layouts", "clipboard-menu", "spinning-logo", "globe-builder"]
 
 [workspace.package]
 edition = "2024"
