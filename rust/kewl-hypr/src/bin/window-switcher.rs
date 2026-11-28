@@ -1,7 +1,11 @@
+use kewl_hypr::alttab::{
+    STALE_PRESS_SECONDS, alt_released, clear_presses, lock_file, python_float, record_press,
+    runtime_dir, tabs_pressed,
+};
 use kewl_hypr::{list_windows, switch_to_window};
 use serde_json::Value;
 use std::env;
-use std::fs::{self, File, OpenOptions};
+use std::fs::File;
 use std::io::{self, Write};
 use std::os::unix::net::UnixStream;
 use std::os::unix::process::CommandExt;
@@ -9,59 +13,7 @@ use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const STALE_PRESS_SECONDS: f64 = 2.0;
 const DAEMON_TIMEOUT: Duration = Duration::from_millis(300);
-
-fn runtime_dir() -> PathBuf {
-    env::var_os("XDG_RUNTIME_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/tmp"))
-}
-
-fn presses_file() -> PathBuf {
-    runtime_dir().join("alttab-presses")
-}
-
-fn python_float(value: f64) -> String {
-    let text = value.to_string();
-    if text.contains(['.', 'e', 'E', 'n', 'i']) {
-        text
-    } else {
-        format!("{text}.0")
-    }
-}
-
-fn record_press(pressed_at: f64) -> io::Result<()> {
-    let mut presses = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(presses_file())?;
-    writeln!(presses, "{}", python_float(pressed_at))
-}
-
-fn clear_presses() {
-    let _ = File::create(presses_file());
-}
-
-fn presses_since(since: f64) -> Vec<f64> {
-    let Ok(text) = fs::read_to_string(presses_file()) else {
-        return Vec::new();
-    };
-    let parsed: Result<Vec<f64>, _> = text.split_whitespace().map(str::parse).collect();
-    parsed
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|&moment| moment > since)
-        .collect()
-}
-
-fn alt_released_after(moment: f64) -> bool {
-    fs::metadata(runtime_dir().join("alttab-released"))
-        .and_then(|metadata| metadata.modified())
-        .ok()
-        .and_then(|modified| modified.duration_since(UNIX_EPOCH).ok())
-        .is_some_and(|modified| modified.as_secs_f64() > moment)
-}
 
 fn send_to_daemon(message: &str) -> bool {
     let attempt = || -> io::Result<()> {
@@ -105,13 +57,10 @@ fn launch_planet_view(pressed_at: &str) -> io::Error {
         .and_then(|executable| {
             executable
                 .parent()
-                .map(|directory| directory.join("ui_daemon.py"))
+                .map(|directory| directory.join("ui-daemon"))
         })
-        .unwrap_or_else(|| PathBuf::from("ui_daemon.py"));
-    Command::new("python3")
-        .arg(daemon)
-        .args(["alttab", pressed_at])
-        .exec()
+        .unwrap_or_else(|| PathBuf::from("ui-daemon"));
+    Command::new(daemon).args(["alttab", pressed_at]).exec()
 }
 
 fn run_switcher(pressed_at: f64, pressed_text: &str) -> io::Result<()> {
@@ -120,11 +69,8 @@ fn run_switcher(pressed_at: f64, pressed_text: &str) -> io::Result<()> {
     if windows.len() < 2 {
         return Ok(());
     }
-    let presses = presses_since(since);
-    let latest = presses.iter().copied().fold(since, f64::max);
-    if alt_released_after(latest) {
-        let tabs = presses.len().max(1);
-        return switch_to_window(&windows[tabs % windows.len()]);
+    if alt_released(since) {
+        return switch_to_window(&windows[tabs_pressed(since) % windows.len()]);
     }
     Err(launch_planet_view(pressed_text))
 }
@@ -153,7 +99,7 @@ fn run(arguments: &[String]) -> io::Result<()> {
     if send_to_daemon(&format!("alttab {pressed_text}")) {
         return Ok(());
     }
-    let lock = File::create(runtime_dir().join("alttab.lock"))?;
+    let lock = File::create(lock_file())?;
     if lock.try_lock().is_err() {
         return Ok(());
     }
@@ -170,19 +116,5 @@ fn main() -> ExitCode {
             eprintln!("window-switcher: {error}");
             ExitCode::FAILURE
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn floats_print_like_python_repr() {
-        assert_eq!(
-            python_float("1795899728.123456789".parse().unwrap_or_default()),
-            "1795899728.1234567"
-        );
-        assert_eq!(python_float(5.0), "5.0");
     }
 }

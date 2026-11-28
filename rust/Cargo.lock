@@ -732,11 +732,13 @@ dependencies = [
  "gdk-pixbuf 0.18.5",
  "gio 0.18.4",
  "glib 0.18.5",
+ "globe-render",
  "gtk",
  "gtk-layer-shell",
  "kewl-gtk",
  "kewl-hypr",
  "pango",
+ "serde_json",
  "theme-switch",
 ]
 

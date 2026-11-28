@@ -1,4 +1,5 @@
 pub mod desktop_icons;
+pub mod alttab;
 pub mod python_random;
 pub mod sha1;
 

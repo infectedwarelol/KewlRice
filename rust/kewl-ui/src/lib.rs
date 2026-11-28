@@ -1,4 +1,5 @@
 pub mod mpris;
+pub mod planet_view;
 pub mod popups;
 pub mod theme_picker;
 
