@@ -33,7 +33,7 @@ function fastfetch
         set config -c $HOME/.config/fastfetch/ornate.jsonc
     end
     if test (count $argv) -eq 0; and isatty stdout
-        python3 $HOME/.config/fastfetch/spinning_logo.py (command fastfetch $config --pipe false --logo none | string collect) 2>/dev/null
+        $HOME/.config/fastfetch/spinning-logo (command fastfetch $config --pipe false --logo none | string collect) 2>/dev/null
         or command fastfetch $config
     else
         command fastfetch $config $argv
