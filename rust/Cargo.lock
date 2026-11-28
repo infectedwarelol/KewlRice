@@ -737,6 +737,7 @@ dependencies = [
  "kewl-gtk",
  "kewl-hypr",
  "pango",
+ "theme-switch",
 ]
 
 [[package]]

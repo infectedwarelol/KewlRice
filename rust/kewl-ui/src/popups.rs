@@ -120,7 +120,7 @@ fn art_cache_path(url: &str) -> PathBuf {
     art_cache_dir().join(format!("{}.img", sha1_hex(url.as_bytes())))
 }
 
-fn percent_decode(text: &str) -> String {
+pub fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut decoded = Vec::with_capacity(bytes.len());
     let mut index = 0;
