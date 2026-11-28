@@ -220,7 +220,7 @@ fn rasterize(svg: &str, size: u32) -> io::Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
-fn icon_color<'a>(palette: &'a Palette) -> Result<&'a str, ThemeError> {
+fn icon_color(palette: &Palette) -> Result<&str, ThemeError> {
     let surface = palette
         .get("login_glass")
         .map_or(get(palette, "background")?, String::as_str);
