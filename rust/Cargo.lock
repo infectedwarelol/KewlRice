@@ -670,6 +670,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "03c2856837ef78f57382f06b2b8563a2f512f7185d732608fd9176cb3b8edf0e"
 
 [[package]]
+name = "visualizer"
+version = "0.1.0"
+dependencies = [
+ "cairo-rs",
+ "gdk-pixbuf",
+ "kewl-hypr",
+ "libc",
+ "serde_json",
+]
+
+[[package]]
 name = "wasm-bindgen"
 version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"

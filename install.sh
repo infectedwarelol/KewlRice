@@ -42,13 +42,14 @@ install -m 755 rust/target/release/clipboard-menu ~/.config/hypr/clipboard/clipb
 install -m 755 rust/target/release/brave-video ~/.config/hypr/brave-video/brave-video
 install -m 755 rust/target/release/spinning-logo ~/.config/fastfetch/spinning-logo
 install -m 755 rust/target/release/globe-builder ~/.config/hypr/window-switcher/globe-builder
+install -m 755 rust/target/release/visualizer ~/.config/waybar/visualizer
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
 
 chmod +x ~/.config/hypr/snipping-tool/snipping_tool.py
 
-chmod +x ~/.config/waybar/visualizer.py
+
 chmod +x ~/.config/waybar/memory.sh ~/.config/waybar/now-playing.sh ~/.config/waybar/album-art.sh
 chmod +x ~/.config/hypr/popups/popups.py
 chmod +x ~/.config/hypr/window-frame/window_frame.py
