@@ -4,19 +4,29 @@ cd "$(dirname "$0")/.."
 cargo build --release --quiet --manifest-path rust/Cargo.toml
 mode=${1:?usage: bench/bench.sh before|after}
 export PATH="$HOME/.cargo/bin:$PATH"
+sandbox="${XDG_RUNTIME_DIR:-/tmp}/kewlrice-bench"
+rm -rf "$sandbox"
+mkdir -p "$sandbox/config/kewlrice" "$sandbox/config/hypr" "$sandbox/state"
+cp -r themes templates "$sandbox/config/kewlrice/"
+cp -r hypr/icons hypr/sounds "$sandbox/config/hypr/"
+theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/kewlrice/current-theme" 2>/dev/null || echo default)
+isolated="env -u WAYLAND_DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME=$sandbox/config XDG_STATE_HOME=$sandbox/state"
 if [ "$mode" = before ]; then
     lock="python3 hypr/lock/lock_info.py"
     weather="python3 waybar/weather.py"
     switcher="python3 hypr/window-switcher/window_switcher.py"
+    themes="python3 hypr/theme-switch/theme_switch.py"
 else
     lock="rust/target/release/lock-info"
     weather="rust/target/release/waybar-weather"
     switcher="rust/target/release/window-switcher"
+    themes="rust/target/release/theme-switch"
 fi
 commands=(
     "$lock weather" "$lock forecast 0" "$lock system" "$lock calendar"
     "$lock stat memory" "$lock stat temp" "$lock greeting" "$lock tip"
     "$weather" "$weather icon" "$switcher --list"
+    "$isolated $themes --list" "$isolated $themes $theme"
 )
 out="bench/$mode.md"
 {

@@ -8,7 +8,7 @@ hl.monitor({
 local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu = os.getenv("HOME") .. "/.config/hypr/launcher.sh"
-local themeSwitch = os.getenv("HOME") .. "/.config/hypr/theme-switch/theme_switch.py"
+local themeSwitch = os.getenv("HOME") .. "/.config/hypr/theme-switch/theme-switch"
 
 local themeColors = {
     border_active   = "rgba(d090ffee)",

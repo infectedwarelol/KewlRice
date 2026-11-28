@@ -38,7 +38,7 @@ HYPR_DIR = CONFIG_DIR / "hypr"
 SETTINGS_DIR = HYPR_DIR / "rice-settings"
 SETTINGS_FILE = SETTINGS_DIR / "settings.json"
 THEME_SWITCH_DIR = HYPR_DIR / "theme-switch"
-THEME_SWITCH = THEME_SWITCH_DIR / "theme_switch.py"
+THEME_SWITCH = THEME_SWITCH_DIR / "theme-switch"
 CONTROL_CENTER_DIR = HYPR_DIR / "control-center"
 LOCK_SCRIPT = HYPR_DIR / "lock" / "lock.sh"
 AVATAR_FILE = HYPR_DIR / "lock" / "avatar.png"
@@ -1632,7 +1632,7 @@ class RiceSettings:
             if error is not None:
                 self.mark_theme(previous)
 
-        self.submit(lambda: run_command([sys.executable, str(THEME_SWITCH), name], timeout=60), f"Theme {name} applied", done)
+        self.submit(lambda: run_command([str(THEME_SWITCH), name], timeout=60), f"Theme {name} applied", done)
 
     def watch_theme(self):
         import theme_switch
@@ -1665,7 +1665,7 @@ class RiceSettings:
 
     def open_theme_picker(self):
         self.close()
-        subprocess.Popen(["setsid", "-f", sys.executable, str(THEME_SWITCH), "--menu"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).wait()
+        subprocess.Popen(["setsid", "-f", str(THEME_SWITCH), "--menu"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).wait()
 
     def build_notifications_page(self):
         box = self.page_box()

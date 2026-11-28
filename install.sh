@@ -36,6 +36,7 @@ install -m 755 rust/target/release/waybar-workspaces ~/.config/waybar/workspaces
 install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-request
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
+install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
@@ -50,7 +51,7 @@ make -C ~/.config/hypr/window-grab install || echo "window-grab plugin build fai
 chmod +x ~/.config/hypr/brave-video/brave_video.py
 chmod +x ~/.config/hypr/launcher.sh ~/.config/hypr/spotify-tray/spotify_tray.py ~/.config/hypr/terminal-key-repeat.sh ~/.config/hypr/clipboard/clipboard_menu.py
 chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh ~/.config/hypr/power-menu/power_menu.py ~/.config/hypr/control-center/control_center.py
-~/.config/hypr/theme-switch/theme_switch.py default
+~/.config/hypr/theme-switch/theme-switch default
 
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git /tmp/WhiteSur-icon-theme
 /tmp/WhiteSur-icon-theme/install.sh -d ~/.local/share/icons
@@ -63,7 +64,7 @@ curl -Lo ~/.cache/kewlrice/geodata/ne_50m_populated_places_simple.geojson https:
 sudo cp -r sddm/kewlrice /usr/share/sddm/themes/
 sudo install -d -m 755 -o "$USER" -g "$USER" /var/lib/kewlrice-sddm
 printf '[Theme]\nCurrent=kewlrice\n' | sudo tee /etc/sddm.conf.d/30-kewlrice.conf
-~/.config/hypr/theme-switch/theme_switch.py "$(cat ~/.local/state/kewlrice/current-theme 2>/dev/null || echo default)"
+~/.config/hypr/theme-switch/theme-switch "$(cat ~/.local/state/kewlrice/current-theme 2>/dev/null || echo default)"
 
 plasma-apply-colorscheme BreezeDark
 

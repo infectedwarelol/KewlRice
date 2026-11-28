@@ -4,7 +4,6 @@ use std::process::{Command, ExitCode, Stdio};
 fn peak_rss_kilobytes(process_id: u32) -> std::io::Result<i64> {
     let mut status = 0;
     let mut usage = std::mem::MaybeUninit::<libc::rusage>::zeroed();
-    // SAFETY: wait4 writes a full rusage into the zeroed buffer for our own child process.
     let reaped = unsafe {
         libc::wait4(
             process_id as libc::pid_t,
@@ -16,7 +15,6 @@ fn peak_rss_kilobytes(process_id: u32) -> std::io::Result<i64> {
     if reaped < 0 {
         return Err(std::io::Error::last_os_error());
     }
-    // SAFETY: wait4 succeeded, so the kernel filled the structure.
     Ok(unsafe { usage.assume_init() }.ru_maxrss)
 }
 
