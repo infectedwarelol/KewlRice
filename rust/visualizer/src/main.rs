@@ -1,15 +1,14 @@
 use cairo::{Context, Format, ImageSurface};
 use gdk_pixbuf::{InterpType, Pixbuf};
-use kewl_hypr::request_json;
+use kewl_hypr::{command_stdout, request_json};
 use serde_json::Value;
 use std::env;
 use std::f64::consts::PI;
 use std::fs::{self, File};
-use std::io::{self, BufRead, BufReader, Read};
+use std::io::{self, BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::thread;
 use std::time::{Duration, Instant};
 
 const BARS_PATH: &str = "/tmp/kewlrice-visualizer.png";
@@ -70,41 +69,7 @@ fn config_dir() -> PathBuf {
 }
 
 fn run(program: &Path) -> String {
-    run_command(Command::new(program))
-}
-
-fn run_command(mut command: Command) -> String {
-    let child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn();
-    let Ok(mut child) = child else {
-        return String::new();
-    };
-    let mut stdout = child.stdout.take();
-    let reader = thread::spawn(move || {
-        let mut output = String::new();
-        if let Some(stdout) = stdout.as_mut() {
-            let _ = stdout.read_to_string(&mut output);
-        }
-        output
-    });
-    let started = Instant::now();
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < COMMAND_TIMEOUT => {
-                thread::sleep(Duration::from_millis(5))
-            }
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return String::new();
-            }
-        }
-    }
-    reader.join().unwrap_or_default().trim().to_owned()
+    command_stdout(&mut Command::new(program), COMMAND_TIMEOUT)
 }
 
 fn accent_rgb() -> [f64; 3] {
@@ -135,9 +100,7 @@ fn accent_rgb() -> [f64; 3] {
 }
 
 fn player_status() -> Option<String> {
-    let mut command = Command::new("playerctl");
-    command.arg("status");
-    let status = run_command(command);
+    let status = command_stdout(Command::new("playerctl").arg("status"), COMMAND_TIMEOUT);
     matches!(status.as_str(), "Playing" | "Paused").then_some(status)
 }
 

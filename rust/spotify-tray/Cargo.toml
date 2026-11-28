@@ -1,0 +1,11 @@
+[package]
+name = "spotify-tray"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+appindicator3 = "0.3"
+glib = "0.18"
+gtk = "0.18"
+kewl-hypr = { path = "../kewl-hypr" }
+serde_json = "1"
