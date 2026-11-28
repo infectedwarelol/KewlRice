@@ -831,8 +831,7 @@ fn start_theme_transition(paths: &Paths, palette: &Palette) -> Option<Child> {
     if !paths.theme_transition.is_file() || !has_env("WAYLAND_DISPLAY") {
         return None;
     }
-    let mut transition = Command::new(python())
-        .arg(&paths.theme_transition)
+    let mut transition = Command::new(&paths.theme_transition)
         .arg(palette.get("accent")?)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

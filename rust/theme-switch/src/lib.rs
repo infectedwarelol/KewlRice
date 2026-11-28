@@ -108,7 +108,7 @@ impl Paths {
             backup_root: config.join("kewlrice-backup"),
             lock_file: runtime.join("kewl-theme-switch.lock"),
             window_frame: config.join("hypr/window-frame/window_frame.py"),
-            theme_transition: config.join("hypr/theme-switch/theme_transition.py"),
+            theme_transition: config.join("hypr/theme-switch/theme-transition"),
             theme_switch_script: config.join("hypr/theme-switch/theme_switch.py"),
             config,
             home,

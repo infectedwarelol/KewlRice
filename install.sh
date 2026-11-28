@@ -36,6 +36,7 @@ install -m 755 rust/target/release/waybar-workspaces ~/.config/waybar/workspaces
 install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-request
 install -m 755 rust/target/release/popups ~/.config/hypr/popups/popups
 install -m 755 rust/target/release/control-center ~/.config/hypr/control-center/control-center
+install -m 755 rust/target/release/theme-transition ~/.config/hypr/theme-switch/theme-transition
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch
@@ -60,7 +61,7 @@ chmod +x ~/.config/hypr/window-frame/window_frame.py
 make -C ~/.config/hypr/window-grab install || echo "window-grab plugin build failed (needs hyprland headers)"
 
 chmod +x ~/.config/hypr/launcher.sh ~/.config/hypr/terminal-key-repeat.sh
-chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh
+chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/lock/*.sh
 ~/.config/hypr/theme-switch/theme-switch default
 
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git /tmp/WhiteSur-icon-theme
