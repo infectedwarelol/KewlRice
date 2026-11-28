@@ -127,6 +127,62 @@ pub fn python_json(entries: &[(&str, &str)]) -> String {
     format!("{{{}}}", fields.join(", "))
 }
 
+pub fn python_dumps(value: &Value, indent: Option<usize>) -> String {
+    let mut output = String::new();
+    write_python_value(&mut output, value, indent, 0);
+    output
+}
+
+fn write_python_value(output: &mut String, value: &Value, indent: Option<usize>, depth: usize) {
+    let newline = |output: &mut String, level: usize| {
+        if let Some(width) = indent {
+            output.push('\n');
+            output.push_str(&" ".repeat(width * level));
+        }
+    };
+    let separator = if indent.is_some() { "," } else { ", " };
+    match value {
+        Value::Null => output.push_str("null"),
+        Value::Bool(flag) => output.push_str(if *flag { "true" } else { "false" }),
+        Value::Number(number) => output.push_str(&number.to_string()),
+        Value::String(text) => output.push_str(&python_json_string(text)),
+        Value::Array(items) => {
+            if items.is_empty() {
+                output.push_str("[]");
+                return;
+            }
+            output.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    output.push_str(separator);
+                }
+                newline(output, depth + 1);
+                write_python_value(output, item, indent, depth + 1);
+            }
+            newline(output, depth);
+            output.push(']');
+        }
+        Value::Object(entries) => {
+            if entries.is_empty() {
+                output.push_str("{}");
+                return;
+            }
+            output.push('{');
+            for (index, (key, item)) in entries.iter().enumerate() {
+                if index > 0 {
+                    output.push_str(separator);
+                }
+                newline(output, depth + 1);
+                output.push_str(&python_json_string(key));
+                output.push_str(": ");
+                write_python_value(output, item, indent, depth + 1);
+            }
+            newline(output, depth);
+            output.push('}');
+        }
+    }
+}
+
 fn python_json_string(text: &str) -> String {
     let mut output = String::with_capacity(text.len() + 2);
     output.push('"');
@@ -190,6 +246,20 @@ pub fn command_stdout(command: &mut std::process::Command, timeout: std::time::D
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn python_dumps_matches_json_dumps() {
+        let value = json!({"a": 1, "b": [true, 0.82], "c": "\u{e9}", "d": {}});
+        assert_eq!(
+            python_dumps(&value, None),
+            "{\"a\": 1, \"b\": [true, 0.82], \"c\": \"\\u00e9\", \"d\": {}}"
+        );
+        assert_eq!(
+            python_dumps(&json!({"x": true}), Some(2)),
+            "{\n  \"x\": true\n}"
+        );
+    }
 
     #[test]
     fn python_json_matches_python_escaping() {

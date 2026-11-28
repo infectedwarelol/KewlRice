@@ -52,6 +52,7 @@ install -m 755 rust/target/release/globe-builder ~/.config/hypr/window-switcher/
 install -m 755 rust/target/release/visualizer ~/.config/waybar/visualizer
 install -m 755 rust/target/release/spotify-tray ~/.config/hypr/spotify-tray/spotify-tray
 install -m 755 rust/target/release/power-menu ~/.config/hypr/power-menu/power-menu
+install -m 755 rust/target/release/rice-settings ~/.config/hypr/rice-settings/rice-settings
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py

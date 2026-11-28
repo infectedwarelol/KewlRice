@@ -1,7 +1,9 @@
 use atk::prelude::*;
 use gtk::prelude::*;
 use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-use kewl_gtk::{hypr_dir, icon_pixbuf, reduce_motion, runtime_dir, title_case, use_rgba_visual};
+use kewl_gtk::{
+    hypr_dir, icon_pixbuf, reduce_motion, rgba, runtime_dir, title_case, use_rgba_visual,
+};
 use kewl_hypr::command_stdout;
 use kewl_hypr::sha1::sha1_hex;
 use kewl_ui::popups::percent_decode;
@@ -14,7 +16,6 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
-use theme_switch::{Paths, active_palette};
 
 const FALLBACK_COLORS: [(&str, &str); 7] = [
     ("background", "#2c0809"),
@@ -40,43 +41,7 @@ const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
 type Palette = HashMap<&'static str, String>;
 
 fn load_palette() -> Palette {
-    let fallback = || {
-        FALLBACK_COLORS
-            .iter()
-            .map(|(key, value)| (*key, (*value).to_owned()))
-            .collect()
-    };
-    match active_palette(&Paths::from_environment()) {
-        Ok(palette) => FALLBACK_COLORS
-            .iter()
-            .map(|(key, value)| {
-                (
-                    *key,
-                    palette
-                        .get(*key)
-                        .cloned()
-                        .unwrap_or_else(|| (*value).to_owned()),
-                )
-            })
-            .collect(),
-        Err(_) => fallback(),
-    }
-}
-
-fn rgba(color: &str, alpha: f64) -> String {
-    let color = color.trim_start_matches('#');
-    let channel = |start: usize| {
-        color
-            .get(start..start + 2)
-            .and_then(|digits| u8::from_str_radix(digits, 16).ok())
-            .unwrap_or(0)
-    };
-    format!(
-        "rgba({}, {}, {}, {alpha})",
-        channel(0),
-        channel(2),
-        channel(4)
-    )
+    kewl_gtk::palette_hex(&FALLBACK_COLORS)
 }
 
 fn stylesheet(palette: &Palette) -> String {

@@ -82,6 +82,36 @@ pub fn theme_colors(fallback: &[(&'static str, &'static str)]) -> HashMap<&'stat
     colors
 }
 
+pub fn palette_hex(fallback: &[(&'static str, &'static str)]) -> HashMap<&'static str, String> {
+    let palette = active_palette(&Paths::from_environment()).ok();
+    fallback
+        .iter()
+        .map(|(key, value)| {
+            let chosen = palette
+                .as_ref()
+                .and_then(|palette| palette.get(*key))
+                .map_or(*value, String::as_str);
+            (*key, chosen.to_owned())
+        })
+        .collect()
+}
+
+pub fn rgba(color: &str, alpha: f64) -> String {
+    let color = color.trim_start_matches('#');
+    let channel = |start: usize| {
+        color
+            .get(start..start + 2)
+            .and_then(|digits| u8::from_str_radix(digits, 16).ok())
+            .unwrap_or(0)
+    };
+    format!(
+        "rgba({}, {}, {}, {alpha})",
+        channel(0),
+        channel(2),
+        channel(4)
+    )
+}
+
 pub fn title_case(text: &str) -> String {
     let mut output = String::with_capacity(text.len());
     let mut previous_is_letter = false;

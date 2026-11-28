@@ -101,7 +101,7 @@
     "custom/control": {
         "format": " ",
         "tooltip-format": "Rice settings (right-click: control center)",
-        "on-click": "~/.config/hypr/rice-settings/rice_settings.py",
+        "on-click": "~/.config/hypr/rice-settings/rice-settings",
         "on-click-right": "~/.config/hypr/control-center/control-center"
     },
     "pulseaudio": {
