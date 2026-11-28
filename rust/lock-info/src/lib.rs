@@ -181,50 +181,9 @@ pub fn current_condition(data: &Value) -> Result<&Value, String> {
         .ok_or_else(|| "missing current_condition".to_owned())
 }
 
-pub fn python_json(entries: &[(&str, &str)]) -> String {
-    let fields: Vec<String> = entries
-        .iter()
-        .map(|(key, value)| format!("{}: {}", python_json_string(key), python_json_string(value)))
-        .collect();
-    format!("{{{}}}", fields.join(", "))
-}
-
-fn python_json_string(text: &str) -> String {
-    let mut output = String::with_capacity(text.len() + 2);
-    output.push('"');
-    for character in text.chars() {
-        match character {
-            '"' => output.push_str("\\\""),
-            '\\' => output.push_str("\\\\"),
-            '\n' => output.push_str("\\n"),
-            '\r' => output.push_str("\\r"),
-            '\t' => output.push_str("\\t"),
-            '\u{8}' => output.push_str("\\b"),
-            '\u{c}' => output.push_str("\\f"),
-            ' '..='~' => output.push(character),
-            _ => {
-                let mut units = [0u16; 2];
-                for unit in character.encode_utf16(&mut units) {
-                    output.push_str(&format!("\\u{unit:04x}"));
-                }
-            }
-        }
-    }
-    output.push('"');
-    output
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn python_json_matches_python_escaping() {
-        assert_eq!(
-            python_json(&[("text", "2\u{b0}\n\"x\""), ("icon", "\u{f075a}")]),
-            "{\"text\": \"2\\u00b0\\n\\\"x\\\"\", \"icon\": \"\\udb81\\udf5a\"}"
-        );
-    }
 
     #[test]
     fn weather_codes_resolve_like_python() {

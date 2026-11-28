@@ -1,6 +1,5 @@
-use lock_info::{
-    current_condition, field, python_json, weather_code, weather_data, weather_icon_name,
-};
+use kewl_hypr::python_json;
+use lock_info::{current_condition, field, weather_code, weather_data, weather_icon_name};
 use serde_json::Value;
 use std::env;
 use std::process::ExitCode;
