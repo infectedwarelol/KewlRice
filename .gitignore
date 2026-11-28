@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 hypr/window-grab/*.so
 hypr/rice-settings/settings.json
+hypr/window-switcher/kewl-hypr
+hypr/window-switcher/libglobe_render.so
+hypr/popups/popup-request
