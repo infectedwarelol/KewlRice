@@ -75,7 +75,7 @@
         "on-scroll-down": "playerctl position 5-"
     },
     "custom/workspaces": {
-        "exec": "~/.config/waybar/workspaces.py",
+        "exec": "~/.config/waybar/workspaces",
         "return-type": "json",
         "escape": false,
         "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",

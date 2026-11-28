@@ -562,7 +562,7 @@ overviewEscapeBind:set_enabled(false)
 hl.config({ binds = { disable_keybind_grabbing = true, drag_center_window = false } })
 hl.config({ decoration = { dim_special = 0 } })
 hl.config({ decoration = { wobble = { enabled = true, mesh = 20, intensity = 0.15, damping = 14 } } })
-hl.bind("ALT + Tab", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/window-switcher/window_switcher.py $(date +%s.%N)"), { non_consuming = true, dont_inhibit = true })
+hl.bind("ALT + Tab", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/window-switcher/window-switcher $(date +%s.%N)"), { non_consuming = true, dont_inhibit = true })
 local terminalKeySoundFile       = os.getenv("HOME") .. "/.config/hypr/sounds/keys/terminal-key.wav"
 local terminalBackspaceSoundFile = os.getenv("HOME") .. "/.config/hypr/sounds/keys/terminal-backspace.wav"
 local terminalKeyRepeat          = os.getenv("HOME") .. "/.config/hypr/terminal-key-repeat.sh"

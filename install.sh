@@ -31,6 +31,8 @@ cp wallpapers/* ~/.config/hypr/wallpapers/
 
 cargo build --release --manifest-path rust/Cargo.toml
 install -m 755 rust/target/release/kewl-hypr ~/.config/hypr/window-switcher/kewl-hypr
+install -m 755 rust/target/release/window-switcher ~/.config/hypr/window-switcher/window-switcher
+install -m 755 rust/target/release/waybar-workspaces ~/.config/waybar/workspaces
 install -m 755 rust/target/release/popup-request ~/.config/hypr/popups/popup-request
 install -m 755 rust/target/release/lock-info ~/.config/hypr/lock/lock-info
 install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
