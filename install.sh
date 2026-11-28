@@ -39,6 +39,7 @@ install -m 755 rust/target/release/waybar-weather ~/.config/waybar/weather
 install -m 755 rust/target/release/theme-switch ~/.config/hypr/theme-switch/theme-switch
 install -m 755 rust/target/release/snap-layouts ~/.config/hypr/snap-layouts/snap-layouts
 install -m 755 rust/target/release/clipboard-menu ~/.config/hypr/clipboard/clipboard-menu
+install -m 755 rust/target/release/brave-video ~/.config/hypr/brave-video/brave-video
 install -m 644 rust/target/release/libglobe_render.so ~/.config/hypr/window-switcher/libglobe_render.so
 
 chmod +x ~/.config/hypr/window-switcher/window_switcher.py ~/.config/hypr/window-switcher/ui_daemon.py
@@ -50,7 +51,7 @@ chmod +x ~/.config/waybar/memory.sh ~/.config/waybar/now-playing.sh ~/.config/wa
 chmod +x ~/.config/hypr/popups/popups.py
 chmod +x ~/.config/hypr/window-frame/window_frame.py
 make -C ~/.config/hypr/window-grab install || echo "window-grab plugin build failed (needs hyprland headers)"
-chmod +x ~/.config/hypr/brave-video/brave_video.py
+
 chmod +x ~/.config/hypr/launcher.sh ~/.config/hypr/spotify-tray/spotify_tray.py ~/.config/hypr/terminal-key-repeat.sh
 chmod +x ~/.config/hypr/theme-switch/theme_switch.py ~/.config/hypr/theme-switch/theme_transition.py ~/.config/hypr/lock/*.sh ~/.config/hypr/power-menu/power_menu.py ~/.config/hypr/control-center/control_center.py
 ~/.config/hypr/theme-switch/theme-switch default
